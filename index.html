@@ -288,10 +288,10 @@
 
       <div>
         <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[11px] font-bold text-zinc-500">レビュー文字カラー</span>
-          <span id="reviewColorHexLabel" class="text-[11px] font-mono text-zinc-400">#18181B</span>
+          <span class="text-[11px] font-bold text-zinc-500">文字カラー（濃・薄を自動生成）</span>
+          <span id="textColorHexLabel" class="text-[11px] font-mono text-zinc-400">#18181B</span>
         </div>
-        <div id="reviewColorSwatches" class="flex items-center justify-between gap-1"></div>
+        <div id="textColorSwatches" class="flex items-center justify-between gap-1"></div>
       </div>
 
       <div class="flex items-center justify-between gap-2 pt-0.5">
@@ -324,7 +324,7 @@
         <span id="exportSizeBadge" class="text-[11px] font-mono font-bold text-zinc-500">1080 × -- px</span>
       </div>
 
-      <article id="liveCard" class="live-card mode-auto" style="background-color: #E0F2FE; color: #18181b;">
+      <article id="liveCard" class="live-card mode-auto" style="background-color: #E0F2FE; color: #18181B;">
         <header class="border-b-[1.5px] border-current pb-2.5">
           <div class="flex items-center justify-between gap-2 mb-1">
             <div class="text-[11.5px] font-extrabold tracking-[0.14em] flex items-center gap-1">
@@ -489,15 +489,15 @@
       "#FFFFFF"
     ];
 
-    const REVIEW_PRESET_COLORS = [
+    const TEXT_PRESET_COLORS = [
       "#18181B",
-      "#475569",
+      "#334155",
       "#0F766E",
-      "#1D4ED8",
-      "#BE185D",
-      "#B45309",
-      "#6D28D9",
-      "#991B1B"
+      "#1E3A8A",
+      "#831843",
+      "#78350F",
+      "#4C1D95",
+      "#FFFFFF"
     ];
 
     let currentYear = "2026";
@@ -518,7 +518,7 @@
         review: "",
         footerRight: "",
         bgColor: "#E0F2FE",
-        reviewColor: "#18181B",
+        textColor: "#18181B",
         mode: "auto",
         fontSize: 14.5,
         img: null,
@@ -570,8 +570,8 @@
     const modeBtns = document.querySelectorAll(".mode-btn");
     const colorSwatches = document.getElementById("colorSwatches");
     const colorHexLabel = document.getElementById("colorHexLabel");
-    const reviewColorSwatches = document.getElementById("reviewColorSwatches");
-    const reviewColorHexLabel = document.getElementById("reviewColorHexLabel");
+    const textColorSwatches = document.getElementById("textColorSwatches");
+    const textColorHexLabel = document.getElementById("textColorHexLabel");
     const fontSizeSlider = document.getElementById("fontSizeSlider");
     const fontSizeLabel = document.getElementById("fontSizeLabel");
     const resetCurrentPageBtn = document.getElementById("resetCurrentPageBtn");
@@ -595,21 +595,71 @@
     const finalJpegImg = document.getElementById("finalJpegImg");
     const toastBox = document.getElementById("toastBox");
 
-    function isDarkColor(hex) {
-      try {
-        const clean = (hex || "#E0F2FE").replace("#", "");
-        if (clean.length !== 6) return false;
-        const r = parseInt(clean.substring(0, 2), 16);
-        const g = parseInt(clean.substring(2, 4), 16);
-        const b = parseInt(clean.substring(4, 6), 16);
-        return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.52;
-      } catch (err) {
-        return false;
+    function parseHexRgb(hex) {
+      const clean = (hex || "#18181B").replace("#", "").trim();
+      if (clean.length === 3) {
+        return {
+          r: parseInt(clean[0] + clean[0], 16),
+          g: parseInt(clean[1] + clean[1], 16),
+          b: parseInt(clean[2] + clean[2], 16)
+        };
       }
+      if (clean.length !== 6) return { r: 24, g: 24, b: 27 };
+      return {
+        r: parseInt(clean.substring(0, 2), 16),
+        g: parseInt(clean.substring(2, 4), 16),
+        b: parseInt(clean.substring(4, 6), 16)
+      };
     }
 
-    function getMutedColor(isDark) {
-      return isDark ? "rgba(255,255,255,0.62)" : "#64748B";
+    function rgbToHex(r, g, b) {
+      const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+      return (
+        "#" +
+        [clamp(r), clamp(g), clamp(b)]
+          .map((n) => n.toString(16).padStart(2, "0"))
+          .join("")
+          .toUpperCase()
+      );
+    }
+
+    function mixRgb(c1, c2, t) {
+      return {
+        r: c1.r + (c2.r - c1.r) * t,
+        g: c1.g + (c2.g - c1.g) * t,
+        b: c1.b + (c2.b - c1.b) * t
+      };
+    }
+
+    function getLuminance(rgb) {
+      return (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+    }
+
+    // Derive a strong/dark tone (for main headings & review text) and a light/muted tone
+    // (for brand, subtitle, and footer) from a single chosen color.
+    function buildColorPair(baseHex, bgHex) {
+      const baseRgb = parseHexRgb(baseHex);
+      const bgRgb = parseHexRgb(bgHex);
+      const baseLum = getLuminance(baseRgb);
+      const bgLum = getLuminance(bgRgb);
+
+      let strongHex;
+      let lightHex;
+
+      if (baseLum > 0.72) {
+        // Light/white base color: use as the light tone, and create a darker companion tone
+        lightHex = rgbToHex(baseRgb.r, baseRgb.g, baseRgb.b);
+        const darker = mixRgb(baseRgb, { r: 24, g: 24, b: 27 }, 0.78);
+        strongHex = rgbToHex(darker.r, darker.g, darker.b);
+      } else {
+        // Dark/saturated base color: use as the strong tone, and blend toward white/bg for light tone
+        strongHex = rgbToHex(baseRgb.r, baseRgb.g, baseRgb.b);
+        const targetLight = bgLum < 0.45 ? { r: 244, g: 244, b: 245 } : { r: 255, g: 255, b: 255 };
+        const lighter = mixRgb(baseRgb, targetLight, 0.56);
+        lightHex = rgbToHex(lighter.r, lighter.g, lighter.b);
+      }
+
+      return { strongHex, lightHex };
     }
 
     function showToast(message) {
@@ -734,7 +784,7 @@
 
       const templateStyle = {
         bgColor: pages[activePageIndex].bgColor,
-        reviewColor: pages[activePageIndex].reviewColor,
+        textColor: pages[activePageIndex].textColor,
         mode: pages[activePageIndex].mode,
         fontSize: pages[activePageIndex].fontSize
       };
@@ -745,7 +795,7 @@
         if (!page) {
           page = createNewPage(targetIdx);
           page.bgColor = templateStyle.bgColor;
-          page.reviewColor = templateStyle.reviewColor;
+          page.textColor = templateStyle.textColor;
           page.mode = templateStyle.mode;
           page.fontSize = templateStyle.fontSize;
           pages.push(page);
@@ -905,30 +955,40 @@
       colorSwatches.appendChild(pickerLabel);
     }
 
-    function initReviewColorSwatches() {
-      reviewColorSwatches.innerHTML = "";
-      REVIEW_PRESET_COLORS.forEach((hex) => {
+    function initTextColorSwatches() {
+      textColorSwatches.innerHTML = "";
+      TEXT_PRESET_COLORS.forEach((hex) => {
         const swatch = document.createElement("button");
         swatch.type = "button";
         swatch.dataset.hex = hex.toUpperCase();
-        swatch.className = "review-color-swatch w-7 h-7 rounded-full border border-black/15 transition transform active:scale-90 shrink-0";
+        swatch.className = "text-color-swatch w-7 h-7 rounded-full border border-black/15 transition transform active:scale-90 shrink-0";
         swatch.style.backgroundColor = hex;
-        swatch.addEventListener("click", () => applyReviewColor(hex));
-        reviewColorSwatches.appendChild(swatch);
+        swatch.addEventListener("click", () => applyTextColor(hex));
+        textColorSwatches.appendChild(swatch);
       });
 
       const pickerLabel = document.createElement("label");
-      pickerLabel.title = "自由なレビュー文字色を選択";
+      pickerLabel.title = "自由な文字色を選択";
       pickerLabel.className = "w-7 h-7 rounded-full border border-dashed border-zinc-400 shrink-0 cursor-pointer relative overflow-hidden";
       pickerLabel.style.background = "conic-gradient(#f472b6, #facc15, #4ade80, #38bdf8, #a78bfa, #f472b6)";
 
       const pickerInput = document.createElement("input");
       pickerInput.type = "color";
-      pickerInput.id = "customReviewColorPicker";
+      pickerInput.id = "customTextColorPicker";
       pickerInput.className = "opacity-0 absolute inset-0 w-full h-full cursor-pointer";
-      pickerInput.addEventListener("input", (e) => applyReviewColor(e.target.value));
+      pickerInput.addEventListener("input", (e) => applyTextColor(e.target.value));
       pickerLabel.appendChild(pickerInput);
-      reviewColorSwatches.appendChild(pickerLabel);
+      textColorSwatches.appendChild(pickerLabel);
+    }
+
+    function syncCardTextStyles(page) {
+      const { strongHex, lightHex } = buildColorPair(page.textColor, page.bgColor);
+      liveCard.style.backgroundColor = page.bgColor || "#E0F2FE";
+      liveCard.style.color = strongHex;
+      cardBrand.style.color = lightHex;
+      cardSubtitle.style.color = lightHex;
+      cardReview.style.color = strongHex;
+      liveCard.querySelector("footer").style.color = lightHex;
     }
 
     function syncDomToPage() {
@@ -973,7 +1033,7 @@
       cardYearFooter.innerText = currentYear;
 
       applyBgColor(page.bgColor, true);
-      applyReviewColor(page.reviewColor, true);
+      applyTextColor(page.textColor, true);
       applyMode(page.mode, true);
       applyFontSize(page.fontSize, true);
       updateImagePreview();
@@ -982,8 +1042,9 @@
     }
 
     function applyBgColor(hex, skipRender = false) {
+      const page = pages[activePageIndex];
       const upper = (hex || "#E0F2FE").toUpperCase();
-      pages[activePageIndex].bgColor = upper;
+      page.bgColor = upper;
       colorHexLabel.textContent = upper;
 
       const picker = document.getElementById("customColorPicker");
@@ -991,14 +1052,7 @@
         picker.value = upper;
       }
 
-      const dark = isDarkColor(upper);
-      const muted = getMutedColor(dark);
-
-      liveCard.style.backgroundColor = upper;
-      liveCard.style.color = dark ? "#FFFFFF" : "#18181B";
-      cardBrand.style.color = muted;
-      cardSubtitle.style.color = muted;
-      liveCard.querySelector("footer").style.color = muted;
+      syncCardTextStyles(page);
 
       document.querySelectorAll(".color-swatch").forEach((el) => {
         if (el.dataset.hex === upper) {
@@ -1012,19 +1066,20 @@
       if (!skipRender) scheduleRender();
     }
 
-    function applyReviewColor(hex, skipRender = false) {
+    function applyTextColor(hex, skipRender = false) {
+      const page = pages[activePageIndex];
       const upper = (hex || "#18181B").toUpperCase();
-      pages[activePageIndex].reviewColor = upper;
-      reviewColorHexLabel.textContent = upper;
+      page.textColor = upper;
+      textColorHexLabel.textContent = upper;
 
-      const picker = document.getElementById("customReviewColorPicker");
+      const picker = document.getElementById("customTextColorPicker");
       if (picker && /^#[0-9A-F]{6}$/.test(upper)) {
         picker.value = upper;
       }
 
-      cardReview.style.color = upper;
+      syncCardTextStyles(page);
 
-      document.querySelectorAll(".review-color-swatch").forEach((el) => {
+      document.querySelectorAll(".text-color-swatch").forEach((el) => {
         if (el.dataset.hex === upper) {
           el.classList.add("ring-2", "ring-offset-2", "ring-zinc-900", "scale-110");
         } else {
@@ -1075,7 +1130,7 @@
     resetCurrentPageBtn.addEventListener("click", () => {
       const blank = createNewPage(activePageIndex);
       blank.bgColor = pages[activePageIndex].bgColor;
-      blank.reviewColor = pages[activePageIndex].reviewColor;
+      blank.textColor = pages[activePageIndex].textColor;
       blank.mode = pages[activePageIndex].mode;
       blank.fontSize = pages[activePageIndex].fontSize;
       pages[activePageIndex] = blank;
@@ -1560,16 +1615,14 @@
       canvas.height = H;
       const ctx = canvas.getContext("2d");
 
-      const dark = isDarkColor(page.bgColor);
-      const fgPrimary = dark ? "#FFFFFF" : "#18181B";
-      const fgMuted = getMutedColor(dark);
+      const { strongHex, lightHex } = buildColorPair(page.textColor, page.bgColor);
 
       ctx.fillStyle = page.bgColor || "#E0F2FE";
       ctx.fillRect(0, 0, W, H);
 
       let y = topPad;
       ctx.font = `800 22px 'Inter', ${fontStack}`;
-      ctx.fillStyle = fgPrimary;
+      ctx.fillStyle = strongHex;
       ctx.textBaseline = "middle";
       ctx.fillText(`${yearText} BEST BUY`, padX, y + 18);
 
@@ -1579,18 +1632,18 @@
         const tagW = ctx.measureText(tagStr).width + 38;
         const tagH = 38;
         const tagX = W - padX - tagW;
-        ctx.strokeStyle = fgPrimary;
+        ctx.strokeStyle = strongHex;
         ctx.lineWidth = 3;
         drawRoundedRect(ctx, tagX, y - 1, tagW, tagH, tagH / 2);
         ctx.stroke();
-        ctx.fillStyle = fgPrimary;
+        ctx.fillStyle = strongHex;
         ctx.fillText(tagStr, tagX + 19, y + 18);
       }
       y += kickerH;
 
       if (hasBrand) {
         ctx.font = `700 24px ${fontStack}`;
-        ctx.fillStyle = fgMuted;
+        ctx.fillStyle = lightHex;
         ctx.textBaseline = "top";
         ctx.fillText(page.brand.trim(), padX, y);
         y += brandH;
@@ -1598,7 +1651,7 @@
 
       if (hasTitle) {
         ctx.font = `800 38px ${fontStack}`;
-        ctx.fillStyle = fgPrimary;
+        ctx.fillStyle = strongHex;
         ctx.textBaseline = "top";
         titleLines.forEach((line, idx) => {
           ctx.fillText(line, padX, y + idx * titleLH);
@@ -1608,7 +1661,7 @@
 
       if (hasSub) {
         ctx.font = `500 22px ${fontStack}`;
-        ctx.fillStyle = fgMuted;
+        ctx.fillStyle = lightHex;
         ctx.textBaseline = "top";
         subLines.forEach((line, idx) => {
           ctx.fillText(line, padX, y + idx * subLH);
@@ -1616,7 +1669,7 @@
         y += subBlockH;
       }
 
-      ctx.strokeStyle = fgPrimary;
+      ctx.strokeStyle = strongHex;
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(padX, y + 4);
@@ -1686,7 +1739,7 @@
       ctx.restore();
 
       ctx.font = `500 ${bodyFontSize}px ${fontStack}`;
-      ctx.fillStyle = page.reviewColor || "#18181B";
+      ctx.fillStyle = strongHex;
       ctx.textBaseline = "top";
       bodyLines.forEach((line, idx) => {
         ctx.fillText(line, padX + textPadX, reviewCardY + textPadY + idx * bodyLH);
@@ -1696,7 +1749,7 @@
         ? reviewCardY + textBoxH + gap
         : H - bottomPad - 24;
       ctx.font = `700 22px ${fontStack}`;
-      ctx.fillStyle = fgMuted;
+      ctx.fillStyle = lightHex;
       ctx.textBaseline = "top";
       ctx.fillText(`${yearText}年買って良かったもの`, padX, footerY);
 
@@ -1759,7 +1812,7 @@
     });
 
     initColorSwatches();
-    initReviewColorSwatches();
+    initTextColorSwatches();
     setYearValue("2026", null);
     loadPage(0);
     if (document.fonts && document.fonts.ready) {
