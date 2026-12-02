@@ -13,7 +13,6 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
-
     html, body {
       width: 100%;
       max-width: 100%;
@@ -21,13 +20,11 @@
       margin: 0;
       padding: 0;
     }
-
     body {
       font-family: "Noto Sans JP", "Inter", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
       background-color: #f4f4f5;
       color: #18181b;
     }
-
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -35,7 +32,6 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-
     .live-card {
       width: 100%;
       max-width: 420px;
@@ -48,30 +44,25 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1);
       transition: background-color 0.2s ease, color 0.2s ease;
     }
-
     .live-card.mode-full {
       min-height: 746px;
       padding: 36px 22px 32px;
       justify-content: space-between;
     }
-
     .live-card.mode-auto {
       min-height: 0;
       justify-content: flex-start;
     }
-
     .live-stack {
       display: flex;
       flex-direction: column;
       gap: 12px;
       width: 100%;
     }
-
     .live-card.mode-full .live-stack {
       margin-top: auto;
       margin-bottom: auto;
     }
-
     .live-image-card {
       width: 100%;
       background-color: #ffffff;
@@ -83,7 +74,6 @@
       justify-content: center;
       cursor: pointer;
     }
-
     .live-image-card img {
       display: block;
       width: 100%;
@@ -93,7 +83,6 @@
       object-fit: contain;
       border-radius: 10px;
     }
-
     .live-text-card {
       width: 100%;
       background-color: #ffffff;
@@ -102,24 +91,20 @@
       padding: 16px 18px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
     }
-
     .editable-field {
       outline: none;
       word-break: break-word;
       overflow-wrap: anywhere;
       border-radius: 6px;
     }
-
     .editable-field:empty::before {
       content: attr(data-placeholder);
       opacity: 0.45;
       pointer-events: none;
     }
-
     .editable-field:focus {
       box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.65);
     }
-
     .review-text-field {
       min-height: 64px;
       line-height: 1.7;
@@ -127,7 +112,6 @@
       white-space: pre-wrap;
       margin: 0;
     }
-
     .review-text-field *,
     .review-text-field *::before,
     .review-text-field *::after {
@@ -137,7 +121,6 @@
       line-height: inherit !important;
       background-color: transparent !important;
     }
-
     #cropCanvas {
       display: block;
       max-width: 100%;
@@ -149,7 +132,6 @@
   </style>
 </head>
 <body class="min-h-screen pb-14">
-
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-zinc-200 px-3 py-2.5">
     <div class="w-full max-w-md mx-auto">
       <div class="flex items-center justify-between mb-2">
@@ -159,10 +141,7 @@
       <div id="pageTabBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
     </div>
   </header>
-
   <main class="w-full max-w-md mx-auto px-3 pt-3 space-y-3">
-
-    <!-- AI Batch Import Panel -->
     <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-zinc-200 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <span class="text-xs font-extrabold text-zinc-800">AI一括リサーチ＆タブ反映</span>
@@ -174,11 +153,9 @@
           プロンプトをコピー
         </button>
       </div>
-
       <p class="text-xs font-bold text-zinc-800 leading-relaxed">
         自分のAIに商品名を渡すだけで、自動で概要（商品名など）を補足してタブを反映できます。
       </p>
-
       <div class="rounded-xl bg-zinc-50 border border-zinc-200 px-3 py-2.5 text-[11px] text-zinc-600 leading-relaxed space-y-1">
         <div class="font-bold text-zinc-700 mb-0.5">使い方</div>
         <div>①「プロンプトをコピー」を押す。</div>
@@ -186,14 +163,12 @@
         <div>③ 結果を下の枠に貼り付けて「複数タブに一括反映」を押す。</div>
         <div>④ タブごとに画像やレビュー文を足して、色やサイズを整えたらJPEGを保存する。</div>
       </div>
-
       <textarea
         id="aiJsonInput"
         rows="3"
         placeholder="ここにAI出力結果をコピー"
         class="w-full px-3 py-2 rounded-xl border border-zinc-300 bg-zinc-50 text-[11px] font-mono text-zinc-900 focus:bg-white focus:border-zinc-900 focus:outline-none"
       ></textarea>
-
       <div class="flex items-center justify-between gap-2">
         <button
           type="button"
@@ -211,9 +186,7 @@
         </button>
       </div>
     </section>
-
     <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-zinc-200 space-y-3">
-
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <div class="sm:col-span-2">
           <label for="tabNameInput" class="block text-[11px] font-bold text-zinc-500 mb-1">タブ名</label>
@@ -238,7 +211,6 @@
           />
         </div>
       </div>
-
       <div class="grid grid-cols-3 gap-1.5">
         <input type="file" id="imageFileInput" accept="image/*" class="hidden" />
         <button
@@ -265,7 +237,6 @@
           画像クリア
         </button>
       </div>
-
       <div>
         <div class="text-[11px] font-bold text-zinc-500 mb-1.5">サイズ・フォーマット</div>
         <div class="grid grid-cols-2 gap-1.5">
@@ -287,7 +258,6 @@
           </button>
         </div>
       </div>
-
       <div>
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[11px] font-bold text-zinc-500">背景カラー</span>
@@ -295,7 +265,6 @@
         </div>
         <div id="colorSwatches" class="flex items-center justify-between gap-1"></div>
       </div>
-
       <div>
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[11px] font-bold text-zinc-500">文字カラー（濃・薄を自動生成）</span>
@@ -303,7 +272,6 @@
         </div>
         <div id="textColorSwatches" class="flex items-center justify-between gap-1"></div>
       </div>
-
       <div class="flex items-center justify-between gap-2 pt-0.5">
         <div class="flex items-center gap-2 flex-1 min-w-0">
           <span class="text-[11px] font-bold text-zinc-500 shrink-0">本文サイズ</span>
@@ -327,13 +295,11 @@
         </button>
       </div>
     </section>
-
     <section class="space-y-1.5">
       <div class="flex items-center justify-between px-1">
         <span class="text-[11px] font-bold text-zinc-500">▼ プレビュー（タップして直接入力・編集）</span>
         <span id="exportSizeBadge" class="text-[11px] font-mono font-bold text-zinc-500">1080 × -- px</span>
       </div>
-
       <article id="liveCard" class="live-card mode-auto" style="background-color: #E0F2FE; color: #18181b;">
         <header class="border-b-[1.5px] border-current pb-2.5">
           <div class="flex items-center justify-between gap-2 mb-1">
@@ -348,7 +314,6 @@
               class="editable-field text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border-[1.5px] border-current"
             >#01</span>
           </div>
-
           <div
             id="cardBrand"
             contenteditable="true"
@@ -356,14 +321,12 @@
             class="editable-field text-xs font-bold mb-0.5 min-h-[18px]"
             style="color: #64748B;"
           ></div>
-
           <h1
             id="cardTitle"
             contenteditable="true"
             data-placeholder="商品名・タイトルを入力"
             class="editable-field text-lg font-extrabold leading-snug tracking-tight whitespace-pre-wrap min-h-[28px]"
           ></h1>
-
           <div
             id="cardSubtitle"
             contenteditable="true"
@@ -372,7 +335,6 @@
             style="color: #64748B;"
           ></div>
         </header>
-
         <div class="live-stack">
           <div id="liveImageCard" class="live-image-card" title="タップして画像を貼る">
             <div id="liveImagePlaceholder" class="w-full py-6 px-3 text-center text-zinc-500 border-2 border-dashed border-zinc-300 rounded-xl">
@@ -383,7 +345,6 @@
               <img id="livePreviewImg" alt="商品画像プレビュー" />
             </div>
           </div>
-
           <div class="live-text-card">
             <p
               id="cardReview"
@@ -394,7 +355,6 @@
             ></p>
           </div>
         </div>
-
         <footer class="flex items-center justify-between gap-2 text-[11px] font-bold pt-1" style="color: #64748B;">
           <div class="flex items-center">
             <span id="cardYearFooter" contenteditable="true" data-placeholder="2026" class="editable-field px-0.5">2026</span>
@@ -409,7 +369,6 @@
         </footer>
       </article>
     </section>
-
     <section class="bg-white rounded-2xl p-4 shadow-sm border border-zinc-200 space-y-3">
       <button
         type="button"
@@ -418,12 +377,10 @@
       >
         JPEGを保存
       </button>
-
       <div
         id="toastBox"
         class="hidden text-center text-xs font-bold py-2 px-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200"
       ></div>
-
       <div class="pt-2 border-t border-zinc-100 flex flex-col items-center">
         <p class="text-[11px] font-bold text-zinc-500 mb-2 text-center">
           ▼ 1080px JPEGプレビュー（スマホは長押し →「写真に保存」でも保存可能）
@@ -435,9 +392,7 @@
         />
       </div>
     </section>
-
   </main>
-
   <div id="cropModal" class="fixed inset-0 z-50 hidden bg-black/90 flex-col justify-between p-4 text-white">
     <div class="w-full max-w-md mx-auto flex items-center justify-between">
       <h2 class="text-sm font-bold">画像の切り取り・調整</h2>
@@ -445,14 +400,12 @@
         リセット
       </button>
     </div>
-
     <div class="w-full max-w-md mx-auto flex flex-col items-center justify-center my-auto">
       <canvas id="cropCanvas"></canvas>
       <p class="text-[11px] text-zinc-300 mt-2 text-center">
         白枠内ドラッグで移動 / 四隅ドラッグでサイズ変更
       </p>
     </div>
-
     <div class="w-full max-w-md mx-auto space-y-3">
       <div class="flex items-center justify-center gap-1.5 flex-wrap">
         <button type="button" data-aspect="free" class="aspect-btn px-3 py-1.5 rounded-lg bg-white text-zinc-900 text-xs font-bold">自由</button>
@@ -460,13 +413,11 @@
         <button type="button" data-aspect="1.3333" class="aspect-btn px-3 py-1.5 rounded-lg bg-white/15 text-white text-xs font-bold">4:3</button>
         <button type="button" data-aspect="0.75" class="aspect-btn px-3 py-1.5 rounded-lg bg-white/15 text-white text-xs font-bold">3:4</button>
       </div>
-
       <div class="flex items-center gap-3 px-1">
         <span class="text-xs font-bold text-zinc-300 shrink-0">ズーム</span>
         <input type="range" id="cropZoomSlider" min="1" max="3" step="0.05" value="1" class="w-full accent-white" />
         <span id="cropZoomLabel" class="text-xs font-mono text-zinc-300 w-10 text-right">1.0x</span>
       </div>
-
       <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button type="button" id="cropCancelBtn" class="py-3 rounded-xl bg-white/15 text-white text-xs font-bold">
           キャンセル
@@ -477,7 +428,6 @@
       </div>
     </div>
   </div>
-
   <script>
     const BATCH_RESEARCH_PROMPT = `次の商品名を検索して調べ、JSONだけを出力してください。余計な説明や前置きは不要です。
 
@@ -677,9 +627,6 @@
       }, 3200);
     }
 
-    // ==========================================
-    // Plain-Text Enforcement for Review Field
-    // ==========================================
     function sanitizeReviewElement(page) {
       const targetFontSize = `${parseFloat(page.fontSize) || 14.5}px`;
       const { strongHex } = buildColorPair(page.textColor, page.bgColor);
@@ -749,9 +696,6 @@
       scheduleRender();
     });
 
-    // ==========================================
-    // AI Prompt Copy & Batch JSON Parser
-    // ==========================================
     async function copyTextToClipboard(text) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         try {
@@ -1235,9 +1179,6 @@
       });
     });
 
-    // ==========================================
-    // Image Upload & Clear
-    // ==========================================
     function updateImagePreview() {
       const page = pages[activePageIndex];
       const hasImg = Boolean(page && page.img && page.img.width > 0 && page.imgUrl);
@@ -1318,9 +1259,6 @@
       showToast("画像をクリアしました");
     });
 
-    // ==========================================
-    // Interactive Crop / Pan / Zoom Modal
-    // ==========================================
     const cropModal = document.getElementById("cropModal");
     const cropCanvas = document.getElementById("cropCanvas");
     const cropCtx = cropCanvas.getContext("2d");
@@ -1584,9 +1522,6 @@
       croppedImg.src = croppedUrl;
     });
 
-    // ==========================================
-    // 1080px High-Resolution JPEG Exporter
-    // ==========================================
     function drawRoundedRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
@@ -1638,7 +1573,12 @@
       if (!page) return;
 
       const W = 1080;
-      const padX = 56;
+      const previewW = Math.max(260, liveCard.clientWidth || 390);
+      const scale = W / previewW;
+      const s = (px) => Math.round(px * scale);
+
+      const cardStyle = getComputedStyle(liveCard);
+      const padX = Math.round(parseFloat(cardStyle.paddingLeft || "20") * scale);
       const contentW = W - padX * 2;
       const fontStack = "'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif";
       const yearText = (currentYear || "2026").trim();
@@ -1646,53 +1586,61 @@
       const mCanvas = document.createElement("canvas");
       const mctx = mCanvas.getContext("2d");
 
-      const topPad = page.mode === "full" ? 136 : 68;
-      const kickerH = 44;
+      const topPad = page.mode === "full" ? s(36) : Math.round(parseFloat(cardStyle.paddingTop || "24") * scale);
+      const bottomPad = page.mode === "full" ? s(32) : Math.round(parseFloat(cardStyle.paddingBottom || "24") * scale);
+      const gap = Math.round(parseFloat(cardStyle.gap || "12") * scale);
 
+      const kickerFontPx = s(11.5);
+      const tagFontPx = s(11);
+      const brandFontPx = s(12);
+      const titleFontPx = s(18);
+      const subFontPx = s(11);
+      const footerFontPx = s(11);
+      const bodyFontPx = s(parseFloat(page.fontSize) || 14.5);
+
+      const kickerH = s(26);
       const hasBrand = Boolean(page.brand && page.brand.trim());
-      const brandH = hasBrand ? 34 : 0;
+      const brandH = hasBrand ? s(22) : 0;
 
       const hasTitle = Boolean(page.title && page.title.trim());
-      mctx.font = `800 38px ${fontStack}`;
+      mctx.font = `800 ${titleFontPx}px ${fontStack}`;
       const titleLines = hasTitle ? wrapJapaneseLines(mctx, page.title.trim(), contentW) : [];
-      const titleLH = 50;
+      const titleLH = Math.round(titleFontPx * 1.375);
       const titleBlockH = titleLines.length * titleLH;
 
       const hasSub = Boolean(page.subtitle && page.subtitle.trim());
-      mctx.font = `500 22px ${fontStack}`;
+      mctx.font = `500 ${subFontPx}px ${fontStack}`;
       const subLines = hasSub ? wrapJapaneseLines(mctx, page.subtitle.trim(), contentW) : [];
-      const subLH = 30;
-      const subBlockH = subLines.length * subLH + (hasSub ? 8 : 0);
+      const subLH = Math.round(subFontPx * 1.45);
+      const subBlockH = subLines.length * subLH + (hasSub ? s(4) : 0);
 
-      const headerH = kickerH + brandH + titleBlockH + subBlockH + 22;
+      const headerBottomPad = s(10);
+      const headerH = kickerH + brandH + titleBlockH + subBlockH + headerBottomPad + s(6);
 
       const hasImg = Boolean(page.img && page.img.width > 0);
-      const imgPad = 24;
-      const maxImgH = 720;
-      let imgBoxH = 200;
+      const imgCardPad = s(12);
+      const maxImgDisplayH = s(300);
+      let imgBoxH = s(132);
       if (hasImg) {
-        const innerW = contentW - imgPad * 2;
-        const computed = innerW * (page.img.height / page.img.width) + imgPad * 2;
-        imgBoxH = Math.round(Math.min(maxImgH, Math.max(150, computed)));
+        const innerW = contentW - imgCardPad * 2;
+        const naturalRatio = page.img.height / page.img.width;
+        const displayImgH = Math.min(maxImgDisplayH, innerW * naturalRatio);
+        imgBoxH = Math.round(displayImgH + imgCardPad * 2);
       }
 
-      const bodyFontSize = Math.round((page.fontSize || 14.5) * 2);
-      const bodyLH = Math.round(bodyFontSize * 1.7);
-      const textPadX = 48;
-      const textPadY = 40;
-      mctx.font = `500 ${bodyFontSize}px ${fontStack}`;
+      const bodyLH = Math.round(bodyFontPx * 1.7);
+      const textPadX = s(18);
+      const textPadY = s(16);
+      mctx.font = `500 ${bodyFontPx}px ${fontStack}`;
       const bodyLines = (page.review || "").trim()
         ? wrapJapaneseLines(mctx, page.review, contentW - textPadX * 2)
         : [""];
-      const textBoxH = textPadY * 2 + Math.max(1, bodyLines.length) * bodyLH;
+      const textBoxH = Math.max(s(96), textPadY * 2 + Math.max(1, bodyLines.length) * bodyLH);
 
-      const gap = 28;
-      const footerH = 48;
-      const bottomPad = page.mode === "full" ? 128 : 64;
-
+      const footerH = s(22);
       const H = page.mode === "full"
         ? 1920
-        : Math.max(480, topPad + headerH + gap + imgBoxH + gap + textBoxH + gap + footerH + bottomPad);
+        : Math.max(s(420), topPad + headerH + gap + imgBoxH + gap + textBoxH + gap + footerH + bottomPad);
 
       exportSizeBadge.textContent = `${W} × ${H} px`;
 
@@ -1707,28 +1655,30 @@
       ctx.fillRect(0, 0, W, H);
 
       let y = topPad;
-      ctx.font = `800 22px 'Inter', ${fontStack}`;
+      ctx.font = `800 ${kickerFontPx}px 'Inter', ${fontStack}`;
       ctx.fillStyle = strongHex;
       ctx.textBaseline = "middle";
-      ctx.fillText(`${yearText} BEST BUY`, padX, y + 18);
+      ctx.fillText(`${yearText} BEST BUY`, padX, y + kickerH / 2);
 
       const tagStr = (page.tag || formatPageNumber(activePageIndex)).trim();
       if (tagStr) {
-        ctx.font = `800 22px 'Inter', ${fontStack}`;
-        const tagW = ctx.measureText(tagStr).width + 38;
-        const tagH = 38;
+        ctx.font = `800 ${tagFontPx}px 'Inter', ${fontStack}`;
+        const tagPadH = s(10);
+        const tagW = ctx.measureText(tagStr).width + tagPadH * 2;
+        const tagH = s(22);
         const tagX = W - padX - tagW;
+        const tagY = y + (kickerH - tagH) / 2;
         ctx.strokeStyle = strongHex;
-        ctx.lineWidth = 3;
-        drawRoundedRect(ctx, tagX, y - 1, tagW, tagH, tagH / 2);
+        ctx.lineWidth = Math.max(1.5, s(1.5));
+        drawRoundedRect(ctx, tagX, tagY, tagW, tagH, tagH / 2);
         ctx.stroke();
         ctx.fillStyle = strongHex;
-        ctx.fillText(tagStr, tagX + 19, y + 18);
+        ctx.fillText(tagStr, tagX + tagPadH, tagY + tagH / 2);
       }
-      y += kickerH;
+      y += kickerH + s(4);
 
       if (hasBrand) {
-        ctx.font = `700 24px ${fontStack}`;
+        ctx.font = `700 ${brandFontPx}px ${fontStack}`;
         ctx.fillStyle = lightHex;
         ctx.textBaseline = "top";
         ctx.fillText(page.brand.trim(), padX, y);
@@ -1736,17 +1686,17 @@
       }
 
       if (hasTitle) {
-        ctx.font = `800 38px ${fontStack}`;
+        ctx.font = `800 ${titleFontPx}px ${fontStack}`;
         ctx.fillStyle = strongHex;
         ctx.textBaseline = "top";
         titleLines.forEach((line, idx) => {
           ctx.fillText(line, padX, y + idx * titleLH);
         });
-        y += titleBlockH + 8;
+        y += titleBlockH + s(4);
       }
 
       if (hasSub) {
-        ctx.font = `500 22px ${fontStack}`;
+        ctx.font = `500 ${subFontPx}px ${fontStack}`;
         ctx.fillStyle = lightHex;
         ctx.textBaseline = "top";
         subLines.forEach((line, idx) => {
@@ -1755,16 +1705,17 @@
         y += subBlockH;
       }
 
+      const dividerY = y + s(4);
       ctx.strokeStyle = strongHex;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = Math.max(1.5, s(1.5));
       ctx.beginPath();
-      ctx.moveTo(padX, y + 4);
-      ctx.lineTo(W - padX, y + 4);
+      ctx.moveTo(padX, dividerY);
+      ctx.lineTo(W - padX, dividerY);
       ctx.stroke();
-      y += 10;
+      y = dividerY + headerBottomPad;
 
       const cardsTotalH = imgBoxH + gap + textBoxH;
-      let cardsStartY = y + gap;
+      let cardsStartY = y;
       if (page.mode === "full") {
         const footerTop = H - bottomPad - footerH;
         const available = footerTop - y;
@@ -1773,19 +1724,19 @@
         }
       }
 
-      const radius = 28;
+      const radius = s(16);
       ctx.save();
       ctx.shadowColor = "rgba(0, 0, 0, 0.06)";
-      ctx.shadowBlur = 24;
-      ctx.shadowOffsetY = 8;
+      ctx.shadowBlur = s(14);
+      ctx.shadowOffsetY = s(4);
       ctx.fillStyle = "#FFFFFF";
       drawRoundedRect(ctx, padX, cardsStartY, contentW, imgBoxH, radius);
       ctx.fill();
       ctx.restore();
 
       if (hasImg) {
-        const maxW = contentW - imgPad * 2;
-        const maxH = imgBoxH - imgPad * 2;
+        const maxW = contentW - imgCardPad * 2;
+        const maxH = imgBoxH - imgCardPad * 2;
         const ratio = Math.min(maxW / page.img.width, maxH / page.img.height);
         const drawW = page.img.width * ratio;
         const drawH = page.img.height * ratio;
@@ -1799,14 +1750,14 @@
       } else {
         ctx.save();
         ctx.strokeStyle = "#D4D4D8";
-        ctx.lineWidth = 3;
-        ctx.setLineDash([10, 8]);
-        drawRoundedRect(ctx, padX + 24, cardsStartY + 24, contentW - 48, imgBoxH - 48, 20);
+        ctx.lineWidth = Math.max(1.5, s(2));
+        ctx.setLineDash([s(6), s(5)]);
+        drawRoundedRect(ctx, padX + s(12), cardsStartY + s(12), contentW - s(24), imgBoxH - s(24), s(12));
         ctx.stroke();
         ctx.restore();
 
         ctx.fillStyle = "#52525B";
-        ctx.font = `700 25px ${fontStack}`;
+        ctx.font = `700 ${s(13)}px ${fontStack}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText("ここに画像を貼る", W / 2, cardsStartY + imgBoxH / 2);
@@ -1817,14 +1768,14 @@
       const reviewCardY = cardsStartY + imgBoxH + gap;
       ctx.save();
       ctx.shadowColor = "rgba(0, 0, 0, 0.06)";
-      ctx.shadowBlur = 24;
-      ctx.shadowOffsetY = 8;
+      ctx.shadowBlur = s(14);
+      ctx.shadowOffsetY = s(4);
       ctx.fillStyle = "#FFFFFF";
       drawRoundedRect(ctx, padX, reviewCardY, contentW, textBoxH, radius);
       ctx.fill();
       ctx.restore();
 
-      ctx.font = `500 ${bodyFontSize}px ${fontStack}`;
+      ctx.font = `500 ${bodyFontPx}px ${fontStack}`;
       ctx.fillStyle = strongHex;
       ctx.textBaseline = "top";
       bodyLines.forEach((line, idx) => {
@@ -1833,8 +1784,8 @@
 
       const footerY = page.mode === "auto"
         ? reviewCardY + textBoxH + gap
-        : H - bottomPad - 24;
-      ctx.font = `700 22px ${fontStack}`;
+        : H - bottomPad - footerH;
+      ctx.font = `700 ${footerFontPx}px ${fontStack}`;
       ctx.fillStyle = lightHex;
       ctx.textBaseline = "top";
       ctx.fillText(`${yearText}年買って良かったもの`, padX, footerY);
