@@ -286,6 +286,14 @@
         <div id="colorSwatches" class="flex items-center justify-between gap-1"></div>
       </div>
 
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-bold text-zinc-500">レビュー文字カラー</span>
+          <span id="reviewColorHexLabel" class="text-[11px] font-mono text-zinc-400">#18181B</span>
+        </div>
+        <div id="reviewColorSwatches" class="flex items-center justify-between gap-1"></div>
+      </div>
+
       <div class="flex items-center justify-between gap-2 pt-0.5">
         <div class="flex items-center gap-2 flex-1 min-w-0">
           <span class="text-[11px] font-bold text-zinc-500 shrink-0">本文サイズ</span>
@@ -319,7 +327,7 @@
       <article id="liveCard" class="live-card mode-auto" style="background-color: #E0F2FE; color: #18181b;">
         <header class="border-b-[1.5px] border-current pb-2.5">
           <div class="flex items-center justify-between gap-2 mb-1">
-            <div class="text-[11.5px] font-extrabold tracking-[0.14em] opacity-85 flex items-center gap-1">
+            <div class="text-[11.5px] font-extrabold tracking-[0.14em] flex items-center gap-1">
               <span id="cardYearKicker" contenteditable="true" data-placeholder="2026" class="editable-field px-0.5">2026</span>
               <span>BEST BUY</span>
             </div>
@@ -335,7 +343,8 @@
             id="cardBrand"
             contenteditable="true"
             data-placeholder="ブランド名を入力"
-            class="editable-field text-xs font-bold opacity-90 mb-0.5 min-h-[18px]"
+            class="editable-field text-xs font-bold mb-0.5 min-h-[18px]"
+            style="color: #64748B;"
           ></div>
 
           <h1
@@ -349,7 +358,8 @@
             id="cardSubtitle"
             contenteditable="true"
             data-placeholder="サブタイトル（カラー・型番・ポイントなど）"
-            class="editable-field text-[11px] font-medium opacity-80 mt-1 min-h-[16px]"
+            class="editable-field text-[11px] font-medium mt-1 min-h-[16px]"
+            style="color: #64748B;"
           ></div>
         </header>
 
@@ -370,12 +380,12 @@
               contenteditable="true"
               data-placeholder="ここにレビュー・感想を入力してください。文字量に合わせて白い枠が自動で伸縮します。"
               class="editable-field review-text-field"
-              style="font-size: 14.5px;"
+              style="font-size: 14.5px; color: #18181B;"
             ></p>
           </div>
         </div>
 
-        <footer class="flex items-center justify-between gap-2 text-[11px] font-bold opacity-80 pt-1">
+        <footer class="flex items-center justify-between gap-2 text-[11px] font-bold pt-1" style="color: #64748B;">
           <div class="flex items-center">
             <span id="cardYearFooter" contenteditable="true" data-placeholder="2026" class="editable-field px-0.5">2026</span>
             <span>年買って良かったもの</span>
@@ -479,6 +489,17 @@
       "#FFFFFF"
     ];
 
+    const REVIEW_PRESET_COLORS = [
+      "#18181B",
+      "#475569",
+      "#0F766E",
+      "#1D4ED8",
+      "#BE185D",
+      "#B45309",
+      "#6D28D9",
+      "#991B1B"
+    ];
+
     let currentYear = "2026";
 
     function formatPageNumber(idx) {
@@ -497,6 +518,7 @@
         review: "",
         footerRight: "",
         bgColor: "#E0F2FE",
+        reviewColor: "#18181B",
         mode: "auto",
         fontSize: 14.5,
         img: null,
@@ -548,6 +570,8 @@
     const modeBtns = document.querySelectorAll(".mode-btn");
     const colorSwatches = document.getElementById("colorSwatches");
     const colorHexLabel = document.getElementById("colorHexLabel");
+    const reviewColorSwatches = document.getElementById("reviewColorSwatches");
+    const reviewColorHexLabel = document.getElementById("reviewColorHexLabel");
     const fontSizeSlider = document.getElementById("fontSizeSlider");
     const fontSizeLabel = document.getElementById("fontSizeLabel");
     const resetCurrentPageBtn = document.getElementById("resetCurrentPageBtn");
@@ -582,6 +606,10 @@
       } catch (err) {
         return false;
       }
+    }
+
+    function getMutedColor(isDark) {
+      return isDark ? "rgba(255,255,255,0.62)" : "#64748B";
     }
 
     function showToast(message) {
@@ -706,6 +734,7 @@
 
       const templateStyle = {
         bgColor: pages[activePageIndex].bgColor,
+        reviewColor: pages[activePageIndex].reviewColor,
         mode: pages[activePageIndex].mode,
         fontSize: pages[activePageIndex].fontSize
       };
@@ -716,6 +745,7 @@
         if (!page) {
           page = createNewPage(targetIdx);
           page.bgColor = templateStyle.bgColor;
+          page.reviewColor = templateStyle.reviewColor;
           page.mode = templateStyle.mode;
           page.fontSize = templateStyle.fontSize;
           pages.push(page);
@@ -875,6 +905,32 @@
       colorSwatches.appendChild(pickerLabel);
     }
 
+    function initReviewColorSwatches() {
+      reviewColorSwatches.innerHTML = "";
+      REVIEW_PRESET_COLORS.forEach((hex) => {
+        const swatch = document.createElement("button");
+        swatch.type = "button";
+        swatch.dataset.hex = hex.toUpperCase();
+        swatch.className = "review-color-swatch w-7 h-7 rounded-full border border-black/15 transition transform active:scale-90 shrink-0";
+        swatch.style.backgroundColor = hex;
+        swatch.addEventListener("click", () => applyReviewColor(hex));
+        reviewColorSwatches.appendChild(swatch);
+      });
+
+      const pickerLabel = document.createElement("label");
+      pickerLabel.title = "自由なレビュー文字色を選択";
+      pickerLabel.className = "w-7 h-7 rounded-full border border-dashed border-zinc-400 shrink-0 cursor-pointer relative overflow-hidden";
+      pickerLabel.style.background = "conic-gradient(#f472b6, #facc15, #4ade80, #38bdf8, #a78bfa, #f472b6)";
+
+      const pickerInput = document.createElement("input");
+      pickerInput.type = "color";
+      pickerInput.id = "customReviewColorPicker";
+      pickerInput.className = "opacity-0 absolute inset-0 w-full h-full cursor-pointer";
+      pickerInput.addEventListener("input", (e) => applyReviewColor(e.target.value));
+      pickerLabel.appendChild(pickerInput);
+      reviewColorSwatches.appendChild(pickerLabel);
+    }
+
     function syncDomToPage() {
       const page = pages[activePageIndex];
       if (!page) return;
@@ -917,6 +973,7 @@
       cardYearFooter.innerText = currentYear;
 
       applyBgColor(page.bgColor, true);
+      applyReviewColor(page.reviewColor, true);
       applyMode(page.mode, true);
       applyFontSize(page.fontSize, true);
       updateImagePreview();
@@ -934,8 +991,14 @@
         picker.value = upper;
       }
 
+      const dark = isDarkColor(upper);
+      const muted = getMutedColor(dark);
+
       liveCard.style.backgroundColor = upper;
-      liveCard.style.color = isDarkColor(upper) ? "#FFFFFF" : "#18181b";
+      liveCard.style.color = dark ? "#FFFFFF" : "#18181B";
+      cardBrand.style.color = muted;
+      cardSubtitle.style.color = muted;
+      liveCard.querySelector("footer").style.color = muted;
 
       document.querySelectorAll(".color-swatch").forEach((el) => {
         if (el.dataset.hex === upper) {
@@ -946,6 +1009,29 @@
       });
 
       renderPageTabs();
+      if (!skipRender) scheduleRender();
+    }
+
+    function applyReviewColor(hex, skipRender = false) {
+      const upper = (hex || "#18181B").toUpperCase();
+      pages[activePageIndex].reviewColor = upper;
+      reviewColorHexLabel.textContent = upper;
+
+      const picker = document.getElementById("customReviewColorPicker");
+      if (picker && /^#[0-9A-F]{6}$/.test(upper)) {
+        picker.value = upper;
+      }
+
+      cardReview.style.color = upper;
+
+      document.querySelectorAll(".review-color-swatch").forEach((el) => {
+        if (el.dataset.hex === upper) {
+          el.classList.add("ring-2", "ring-offset-2", "ring-zinc-900", "scale-110");
+        } else {
+          el.classList.remove("ring-2", "ring-offset-2", "ring-zinc-900", "scale-110");
+        }
+      });
+
       if (!skipRender) scheduleRender();
     }
 
@@ -989,6 +1075,7 @@
     resetCurrentPageBtn.addEventListener("click", () => {
       const blank = createNewPage(activePageIndex);
       blank.bgColor = pages[activePageIndex].bgColor;
+      blank.reviewColor = pages[activePageIndex].reviewColor;
       blank.mode = pages[activePageIndex].mode;
       blank.fontSize = pages[activePageIndex].fontSize;
       pages[activePageIndex] = blank;
@@ -1475,14 +1562,14 @@
 
       const dark = isDarkColor(page.bgColor);
       const fgPrimary = dark ? "#FFFFFF" : "#18181B";
-      const fgSecondary = dark ? "rgba(255,255,255,0.84)" : "rgba(24,24,27,0.78)";
+      const fgMuted = getMutedColor(dark);
 
       ctx.fillStyle = page.bgColor || "#E0F2FE";
       ctx.fillRect(0, 0, W, H);
 
       let y = topPad;
       ctx.font = `800 22px 'Inter', ${fontStack}`;
-      ctx.fillStyle = fgSecondary;
+      ctx.fillStyle = fgPrimary;
       ctx.textBaseline = "middle";
       ctx.fillText(`${yearText} BEST BUY`, padX, y + 18);
 
@@ -1503,7 +1590,7 @@
 
       if (hasBrand) {
         ctx.font = `700 24px ${fontStack}`;
-        ctx.fillStyle = fgSecondary;
+        ctx.fillStyle = fgMuted;
         ctx.textBaseline = "top";
         ctx.fillText(page.brand.trim(), padX, y);
         y += brandH;
@@ -1521,7 +1608,7 @@
 
       if (hasSub) {
         ctx.font = `500 22px ${fontStack}`;
-        ctx.fillStyle = fgSecondary;
+        ctx.fillStyle = fgMuted;
         ctx.textBaseline = "top";
         subLines.forEach((line, idx) => {
           ctx.fillText(line, padX, y + idx * subLH);
@@ -1599,7 +1686,7 @@
       ctx.restore();
 
       ctx.font = `500 ${bodyFontSize}px ${fontStack}`;
-      ctx.fillStyle = "#18181B";
+      ctx.fillStyle = page.reviewColor || "#18181B";
       ctx.textBaseline = "top";
       bodyLines.forEach((line, idx) => {
         ctx.fillText(line, padX + textPadX, reviewCardY + textPadY + idx * bodyLH);
@@ -1609,7 +1696,7 @@
         ? reviewCardY + textBoxH + gap
         : H - bottomPad - 24;
       ctx.font = `700 22px ${fontStack}`;
-      ctx.fillStyle = fgSecondary;
+      ctx.fillStyle = fgMuted;
       ctx.textBaseline = "top";
       ctx.fillText(`${yearText}年買って良かったもの`, padX, footerY);
 
@@ -1672,6 +1759,7 @@
     });
 
     initColorSwatches();
+    initReviewColorSwatches();
     setYearValue("2026", null);
     loadPage(0);
     if (document.fonts && document.fonts.ready) {
