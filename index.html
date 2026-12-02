@@ -128,6 +128,16 @@
       margin: 0;
     }
 
+    .review-text-field *,
+    .review-text-field *::before,
+    .review-text-field *::after {
+      font-size: inherit !important;
+      color: inherit !important;
+      font-weight: inherit !important;
+      line-height: inherit !important;
+      background-color: transparent !important;
+    }
+
     #cropCanvas {
       display: block;
       max-width: 100%;
@@ -324,7 +334,7 @@
         <span id="exportSizeBadge" class="text-[11px] font-mono font-bold text-zinc-500">1080 × -- px</span>
       </div>
 
-      <article id="liveCard" class="live-card mode-auto" style="background-color: #E0F2FE; color: #18181B;">
+      <article id="liveCard" class="live-card mode-auto" style="background-color: #E0F2FE; color: #18181b;">
         <header class="border-b-[1.5px] border-current pb-2.5">
           <div class="flex items-center justify-between gap-2 mb-1">
             <div class="text-[11.5px] font-extrabold tracking-[0.14em] flex items-center gap-1">
@@ -635,8 +645,6 @@
       return (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
     }
 
-    // Derive a strong/dark tone (for main headings & review text) and a light/muted tone
-    // (for brand, subtitle, and footer) from a single chosen color.
     function buildColorPair(baseHex, bgHex) {
       const baseRgb = parseHexRgb(baseHex);
       const bgRgb = parseHexRgb(bgHex);
@@ -647,12 +655,10 @@
       let lightHex;
 
       if (baseLum > 0.72) {
-        // Light/white base color: use as the light tone, and create a darker companion tone
         lightHex = rgbToHex(baseRgb.r, baseRgb.g, baseRgb.b);
         const darker = mixRgb(baseRgb, { r: 24, g: 24, b: 27 }, 0.78);
         strongHex = rgbToHex(darker.r, darker.g, darker.b);
       } else {
-        // Dark/saturated base color: use as the strong tone, and blend toward white/bg for light tone
         strongHex = rgbToHex(baseRgb.r, baseRgb.g, baseRgb.b);
         const targetLight = bgLum < 0.45 ? { r: 244, g: 244, b: 245 } : { r: 255, g: 255, b: 255 };
         const lighter = mixRgb(baseRgb, targetLight, 0.56);
@@ -670,6 +676,78 @@
         toastBox.classList.add("hidden");
       }, 3200);
     }
+
+    // ==========================================
+    // Plain-Text Enforcement for Review Field
+    // ==========================================
+    function sanitizeReviewElement(page) {
+      const targetFontSize = `${parseFloat(page.fontSize) || 14.5}px`;
+      const { strongHex } = buildColorPair(page.textColor, page.bgColor);
+
+      cardReview.querySelectorAll("*").forEach((child) => {
+        child.removeAttribute("style");
+        child.removeAttribute("class");
+        child.removeAttribute("color");
+        child.removeAttribute("size");
+      });
+
+      cardReview.style.fontSize = targetFontSize;
+      cardReview.style.color = strongHex;
+    }
+
+    function insertPlainTextAtCursor(text) {
+      const normalized = (text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) {
+        cardReview.textContent = (cardReview.innerText || "") + normalized;
+        return;
+      }
+
+      const range = sel.getRangeAt(0);
+      if (!cardReview.contains(range.commonAncestorContainer)) {
+        cardReview.textContent = (cardReview.innerText || "") + normalized;
+        return;
+      }
+
+      range.deleteContents();
+
+      const frag = document.createDocumentFragment();
+      const parts = normalized.split("\n");
+      parts.forEach((part, idx) => {
+        if (part) {
+          frag.appendChild(document.createTextNode(part));
+        }
+        if (idx < parts.length - 1) {
+          frag.appendChild(document.createElement("br"));
+        }
+      });
+
+      const lastNode = frag.lastChild;
+      range.insertNode(frag);
+
+      if (lastNode) {
+        const nextRange = document.createRange();
+        nextRange.setStartAfter(lastNode);
+        nextRange.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(nextRange);
+      }
+    }
+
+    cardReview.addEventListener("paste", (e) => {
+      e.preventDefault();
+      const plain =
+        (e.clipboardData && e.clipboardData.getData("text/plain")) ||
+        (window.clipboardData && window.clipboardData.getData("Text")) ||
+        "";
+      insertPlainTextAtCursor(plain);
+      const page = pages[activePageIndex];
+      if (page) {
+        sanitizeReviewElement(page);
+        page.review = cardReview.innerText;
+      }
+      scheduleRender();
+    });
 
     // ==========================================
     // AI Prompt Copy & Batch JSON Parser
@@ -988,6 +1066,7 @@
       cardBrand.style.color = lightHex;
       cardSubtitle.style.color = lightHex;
       cardReview.style.color = strongHex;
+      cardReview.style.fontSize = `${parseFloat(page.fontSize) || 14.5}px`;
       liveCard.querySelector("footer").style.color = lightHex;
     }
 
@@ -1002,6 +1081,7 @@
       page.brand = cardBrand.innerText.trim();
       page.title = cardTitle.innerText.trim();
       page.subtitle = cardSubtitle.innerText.trim();
+      sanitizeReviewElement(page);
       page.review = cardReview.innerText;
       page.footerRight = cardFooterRight.innerText.trim();
 
@@ -1026,7 +1106,7 @@
       cardBrand.innerText = page.brand || "";
       cardTitle.innerText = page.title || "";
       cardSubtitle.innerText = page.subtitle || "";
-      cardReview.innerText = page.review || "";
+      cardReview.textContent = page.review || "";
       cardFooterRight.innerText = page.footerRight || "";
 
       cardYearKicker.innerText = currentYear;
@@ -1036,6 +1116,7 @@
       applyTextColor(page.textColor, true);
       applyMode(page.mode, true);
       applyFontSize(page.fontSize, true);
+      sanitizeReviewElement(page);
       updateImagePreview();
       renderPageTabs();
       scheduleRender();
@@ -1111,11 +1192,12 @@
     }
 
     function applyFontSize(sizePx, skipRender = false) {
+      const page = pages[activePageIndex];
       const parsed = parseFloat(sizePx) || 14.5;
-      pages[activePageIndex].fontSize = parsed;
+      page.fontSize = parsed;
       fontSizeSlider.value = String(parsed);
       fontSizeLabel.textContent = `${parsed.toFixed(1)}px`;
-      cardReview.style.fontSize = `${parsed}px`;
+      syncCardTextStyles(page);
       if (!skipRender) scheduleRender();
     }
 
@@ -1140,6 +1222,10 @@
 
     [cardNumberTag, cardBrand, cardTitle, cardSubtitle, cardReview, cardFooterRight].forEach((el) => {
       el.addEventListener("input", () => {
+        const page = pages[activePageIndex];
+        if (el === cardReview && page) {
+          sanitizeReviewElement(page);
+        }
         syncDomToPage();
         if (!pages[activePageIndex].customTabName) {
           tabNameInput.value = pages[activePageIndex].tabName;
