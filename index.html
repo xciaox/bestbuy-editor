@@ -611,7 +611,7 @@
       } else {
         strongHex = rgbToHex(baseRgb.r, baseRgb.g, baseRgb.b);
         const targetLight = bgLum < 0.45 ? { r: 244, g: 244, b: 245 } : { r: 255, g: 255, b: 255 };
-        const lighter = mixRgb(baseRgb, targetLight, 0.56);
+        const lighter = mixRgb(baseRgb, targetLight, 0.35);
         lightHex = rgbToHex(lighter.r, lighter.g, lighter.b);
       }
 
