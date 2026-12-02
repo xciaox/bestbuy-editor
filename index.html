@@ -9,7 +9,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* Standard box model and safe horizontal bounds across desktop and mobile */
     *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -29,7 +28,6 @@
       color: #18181b;
     }
 
-    /* Hide scrollbar on horizontal page tab strip while keeping touch scroll smooth */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -38,11 +36,6 @@
       scrollbar-width: none;
     }
 
-    /*
-     * Responsive live preview card:
-     * Uses fluid width (100% up to 420px) directly in standard flow so it never
-     * collapses to 0px or clips inside narrow mobile/desktop preview panes.
-     */
     .live-card {
       width: 100%;
       max-width: 420px;
@@ -57,7 +50,7 @@
     }
 
     .live-card.mode-full {
-      min-height: 746px; /* ~9:16 proportion for 420px width */
+      min-height: 746px;
       padding: 36px 22px 32px;
       justify-content: space-between;
     }
@@ -79,7 +72,6 @@
       margin-bottom: auto;
     }
 
-    /* White image card: adapts cleanly to image aspect ratio without fixed-height traps */
     .live-image-card {
       width: 100%;
       background-color: #ffffff;
@@ -102,7 +94,6 @@
       border-radius: 10px;
     }
 
-    /* White review text card: expands naturally with line count */
     .live-text-card {
       width: 100%;
       background-color: #ffffff;
@@ -137,7 +128,6 @@
       margin: 0;
     }
 
-    /* Interactive crop canvas */
     #cropCanvas {
       display: block;
       max-width: 100%;
@@ -150,7 +140,6 @@
 </head>
 <body class="min-h-screen pb-14">
 
-  <!-- Top page switcher bar -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-zinc-200 px-3 py-2.5">
     <div class="w-full max-w-md mx-auto">
       <div class="flex items-center justify-between mb-2">
@@ -163,10 +152,8 @@
 
   <main class="w-full max-w-md mx-auto px-3 pt-3 space-y-3">
 
-    <!-- Control Panel -->
     <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-zinc-200 space-y-3">
 
-      <!-- 1. Tab name & Year inputs -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <div class="sm:col-span-2">
           <label for="tabNameInput" class="block text-[11px] font-bold text-zinc-500 mb-1">タブ名</label>
@@ -192,7 +179,6 @@
         </div>
       </div>
 
-      <!-- 2. Image upload / crop / clear -->
       <div class="grid grid-cols-3 gap-1.5">
         <input type="file" id="imageFileInput" accept="image/*" class="hidden" />
         <button
@@ -220,7 +206,6 @@
         </button>
       </div>
 
-      <!-- 3. Size mode toggle -->
       <div>
         <div class="text-[11px] font-bold text-zinc-500 mb-1.5">サイズ・フォーマット</div>
         <div class="grid grid-cols-2 gap-1.5">
@@ -243,7 +228,6 @@
         </div>
       </div>
 
-      <!-- 4. Background color swatches & custom picker -->
       <div>
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[11px] font-bold text-zinc-500">背景カラー</span>
@@ -252,7 +236,6 @@
         <div id="colorSwatches" class="flex items-center justify-between gap-1"></div>
       </div>
 
-      <!-- 5. Font size slider & clear current page -->
       <div class="flex items-center justify-between gap-2 pt-0.5">
         <div class="flex items-center gap-2 flex-1 min-w-0">
           <span class="text-[11px] font-bold text-zinc-500 shrink-0">本文サイズ</span>
@@ -277,7 +260,6 @@
       </div>
     </section>
 
-    <!-- Live Card Preview (directly editable fields) -->
     <section class="space-y-1.5">
       <div class="flex items-center justify-between px-1">
         <span class="text-[11px] font-bold text-zinc-500">▼ プレビュー（タップして直接入力・編集）</span>
@@ -285,7 +267,6 @@
       </div>
 
       <article id="liveCard" class="live-card mode-auto" style="background-color: #E0F2FE; color: #18181b;">
-        <!-- Header -->
         <header class="border-b-[1.5px] border-current pb-2.5">
           <div class="flex items-center justify-between gap-2 mb-1">
             <div class="text-[11.5px] font-extrabold tracking-[0.14em] opacity-85 flex items-center gap-1">
@@ -295,9 +276,9 @@
             <span
               id="cardNumberTag"
               contenteditable="true"
-              data-placeholder="NEW"
+              data-placeholder="#01"
               class="editable-field text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border-[1.5px] border-current"
-            ></span>
+            >#01</span>
           </div>
 
           <div
@@ -322,7 +303,6 @@
           ></div>
         </header>
 
-        <!-- Main content: white image card + white text card -->
         <div class="live-stack">
           <div id="liveImageCard" class="live-image-card" title="タップして画像を貼る">
             <div id="liveImagePlaceholder" class="w-full py-6 px-3 text-center text-zinc-500 border-2 border-dashed border-zinc-300 rounded-xl">
@@ -345,7 +325,6 @@
           </div>
         </div>
 
-        <!-- Footer -->
         <footer class="flex items-center justify-between gap-2 text-[11px] font-bold opacity-80 pt-1">
           <div class="flex items-center">
             <span id="cardYearFooter" contenteditable="true" data-placeholder="2026" class="editable-field px-0.5">2026</span>
@@ -361,7 +340,6 @@
       </article>
     </section>
 
-    <!-- Export & Long-Press Preview Section -->
     <section class="bg-white rounded-2xl p-4 shadow-sm border border-zinc-200 space-y-3">
       <button
         type="button"
@@ -390,7 +368,6 @@
 
   </main>
 
-  <!-- Interactive Crop / Pan / Zoom Modal -->
   <div id="cropModal" class="fixed inset-0 z-50 hidden bg-black/90 flex-col justify-between p-4 text-white">
     <div class="w-full max-w-md mx-auto flex items-center justify-between">
       <h2 class="text-sm font-bold">画像の切り取り・調整</h2>
@@ -446,12 +423,16 @@
 
     let currentYear = "2026";
 
-    // Start fresh with a single blank "新規ページ" item
-    function createNewPage() {
+    function formatPageNumber(idx) {
+      return `#${String(idx + 1).padStart(2, "0")}`;
+    }
+
+    function createNewPage(idx = 0) {
       return {
         tabName: "新規ページ",
         customTabName: false,
-        tag: "",
+        tag: formatPageNumber(idx),
+        customTag: false,
         brand: "",
         title: "",
         subtitle: "",
@@ -466,13 +447,20 @@
       };
     }
 
-    const pages = [createNewPage()];
+    function syncPageNumbers() {
+      pages.forEach((page, idx) => {
+        if (!page.customTag) {
+          page.tag = formatPageNumber(idx);
+        }
+      });
+    }
+
+    const pages = [createNewPage(0)];
     let activePageIndex = 0;
     let renderTimer = null;
     let latestJpegBlob = null;
     let latestJpegUrl = "";
 
-    // DOM elements
     const headerBrandBadge = document.getElementById("headerBrandBadge");
     const modeBadge = document.getElementById("modeBadge");
     const pageTabBar = document.getElementById("pageTabBar");
@@ -532,7 +520,6 @@
       }, 3200);
     }
 
-    // Keep year synchronized across control input, header, footer, and JPEG output
     function setYearValue(val, source) {
       const cleaned = (val || "").replace(/\s+/g, "").slice(0, 8);
       currentYear = cleaned;
@@ -554,11 +541,14 @@
     cardYearKicker.addEventListener("input", (e) => setYearValue(e.target.innerText, cardYearKicker));
     cardYearFooter.addEventListener("input", (e) => setYearValue(e.target.innerText, cardYearFooter));
 
-    // Render page tabs + rename controls + "+ 新規ページ"
     function renderPageTabs() {
+      syncPageNumbers();
       pageTabBar.innerHTML = "";
       pages.forEach((page, idx) => {
         const isActive = idx === activePageIndex;
+        const numText = formatPageNumber(idx);
+        const nameText = page.tabName || "新規ページ";
+
         const pill = document.createElement("div");
         pill.className = `shrink-0 rounded-full text-xs font-bold border transition flex items-center gap-1 ${
           isActive
@@ -574,10 +564,15 @@
         dot.className = "w-2.5 h-2.5 rounded-full border border-black/20 shrink-0";
         dot.style.backgroundColor = page.bgColor;
 
+        const numSpan = document.createElement("span");
+        numSpan.className = "font-mono text-[11px] opacity-80";
+        numSpan.textContent = numText;
+
         const label = document.createElement("span");
-        label.textContent = page.tabName || "新規ページ";
+        label.textContent = nameText;
 
         btn.appendChild(dot);
+        btn.appendChild(numSpan);
         btn.appendChild(label);
 
         btn.addEventListener("click", () => {
@@ -619,10 +614,10 @@
       const addTabBtn = document.createElement("button");
       addTabBtn.type = "button";
       addTabBtn.className = "shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border border-dashed border-zinc-400 text-zinc-700 bg-white hover:bg-zinc-50 transition";
-      addTabBtn.textContent = "+ 新規ページ";
+      addTabBtn.textContent = `+ 新規ページ (${formatPageNumber(pages.length)})`;
       addTabBtn.addEventListener("click", () => {
         syncDomToPage();
-        pages.push(createNewPage());
+        pages.push(createNewPage(pages.length));
         loadPage(pages.length - 1);
       });
       pageTabBar.appendChild(addTabBtn);
@@ -636,7 +631,6 @@
       renderPageTabs();
     });
 
-    // Build preset swatches + custom color input
     function initColorSwatches() {
       colorSwatches.innerHTML = "";
       PRESET_COLORS.forEach((hex) => {
@@ -666,7 +660,11 @@
     function syncDomToPage() {
       const page = pages[activePageIndex];
       if (!page) return;
-      page.tag = cardNumberTag.innerText.trim();
+      const defaultTag = formatPageNumber(activePageIndex);
+      const rawTag = cardNumberTag.innerText.trim();
+      page.tag = rawTag || defaultTag;
+      page.customTag = Boolean(rawTag && rawTag !== defaultTag);
+
       page.brand = cardBrand.innerText.trim();
       page.title = cardTitle.innerText.trim();
       page.subtitle = cardSubtitle.innerText.trim();
@@ -686,10 +684,11 @@
 
     function loadPage(idx) {
       activePageIndex = Math.max(0, Math.min(pages.length - 1, idx));
+      syncPageNumbers();
       const page = pages[activePageIndex];
 
       tabNameInput.value = page.tabName || "新規ページ";
-      cardNumberTag.innerText = page.tag || "";
+      cardNumberTag.innerText = page.tag || formatPageNumber(activePageIndex);
       cardBrand.innerText = page.brand || "";
       cardTitle.innerText = page.title || "";
       cardSubtitle.innerText = page.subtitle || "";
@@ -770,7 +769,7 @@
     });
 
     resetCurrentPageBtn.addEventListener("click", () => {
-      const blank = createNewPage();
+      const blank = createNewPage(activePageIndex);
       blank.bgColor = pages[activePageIndex].bgColor;
       blank.mode = pages[activePageIndex].mode;
       blank.fontSize = pages[activePageIndex].fontSize;
@@ -795,7 +794,7 @@
     // ==========================================
     function updateImagePreview() {
       const page = pages[activePageIndex];
-      const hasImg = Boolean(page && page.img && page.img.width > 0);
+      const hasImg = Boolean(page && page.img && page.img.width > 0 && page.imgUrl);
       uploadImageBtn.textContent = hasImg ? "画像を変更" : "画像を貼る";
       openCropBtn.disabled = !hasImg;
       clearImageBtn.disabled = !hasImg;
@@ -803,7 +802,7 @@
       if (!hasImg) {
         liveImagePlaceholder.classList.remove("hidden");
         liveImageWrapper.classList.add("hidden");
-        livePreviewImg.src = "";
+        livePreviewImg.removeAttribute("src");
         return;
       }
 
@@ -812,22 +811,40 @@
       livePreviewImg.src = page.imgUrl;
     }
 
+    function applyLoadedImageDataUrl(dataUrl) {
+      const img = new Image();
+      img.onload = () => {
+        const page = pages[activePageIndex];
+        page.origImg = img;
+        page.img = img;
+        page.imgUrl = dataUrl;
+        updateImagePreview();
+        scheduleRender();
+        showToast("画像を反映しました");
+      };
+      img.onerror = () => {
+        showToast("画像を読み込めませんでした。別の画像をお試しください");
+      };
+      img.src = dataUrl;
+    }
+
     function loadImageFile(file) {
-      if (!file || !file.type.startsWith("image/")) return;
+      if (!file) return;
+      if (file.type && !file.type.startsWith("image/")) {
+        showToast("画像ファイルを選択してください");
+        return;
+      }
       const reader = new FileReader();
       reader.onload = (e) => {
-        const dataUrl = e.target.result;
-        const img = new Image();
-        img.onload = () => {
-          const page = pages[activePageIndex];
-          page.origImg = img;
-          page.img = img;
-          page.imgUrl = dataUrl;
-          updateImagePreview();
-          scheduleRender();
-          showToast("画像を反映しました");
-        };
-        img.src = dataUrl;
+        const dataUrl = e.target && e.target.result;
+        if (typeof dataUrl === "string" && dataUrl.length > 0) {
+          applyLoadedImageDataUrl(dataUrl);
+        } else {
+          showToast("画像の読み込みに失敗しました");
+        }
+      };
+      reader.onerror = () => {
+        showToast("ファイルの読み込みに失敗しました");
       };
       reader.readAsDataURL(file);
     }
@@ -838,8 +855,9 @@
     });
 
     imageFileInput.addEventListener("change", (e) => {
-      if (e.target.files && e.target.files[0]) {
-        loadImageFile(e.target.files[0]);
+      const file = e.target.files && e.target.files[0];
+      if (file) {
+        loadImageFile(file);
       }
       e.target.value = "";
     });
@@ -1202,7 +1220,6 @@
 
       const headerH = kickerH + brandH + titleBlockH + subBlockH + 22;
 
-      // Dynamic image white box height fitting aspect ratio without excessive empty padding
       const hasImg = Boolean(page.img && page.img.width > 0);
       const imgPad = 24;
       const maxImgH = 720;
@@ -1213,7 +1230,6 @@
         imgBoxH = Math.round(Math.min(maxImgH, Math.max(150, computed)));
       }
 
-      // Dynamic review white box height fitting text line count
       const bodyFontSize = Math.round((page.fontSize || 14.5) * 2);
       const bodyLH = Math.round(bodyFontSize * 1.7);
       const textPadX = 48;
@@ -1246,14 +1262,13 @@
       ctx.fillStyle = page.bgColor || "#E0F2FE";
       ctx.fillRect(0, 0, W, H);
 
-      // Header
       let y = topPad;
       ctx.font = `800 22px 'Inter', ${fontStack}`;
       ctx.fillStyle = fgSecondary;
       ctx.textBaseline = "middle";
       ctx.fillText(`${yearText} BEST BUY`, padX, y + 18);
 
-      const tagStr = (page.tag || "").trim();
+      const tagStr = (page.tag || formatPageNumber(activePageIndex)).trim();
       if (tagStr) {
         ctx.font = `800 22px 'Inter', ${fontStack}`;
         const tagW = ctx.measureText(tagStr).width + 38;
@@ -1314,7 +1329,6 @@
         }
       }
 
-      // White Image Card
       const radius = 28;
       ctx.save();
       ctx.shadowColor = "rgba(0, 0, 0, 0.06)";
@@ -1356,7 +1370,6 @@
         ctx.textBaseline = "top";
       }
 
-      // White Review Text Card
       const reviewCardY = cardsStartY + imgBoxH + gap;
       ctx.save();
       ctx.shadowColor = "rgba(0, 0, 0, 0.06)";
@@ -1374,7 +1387,6 @@
         ctx.fillText(line, padX + textPadX, reviewCardY + textPadY + idx * bodyLH);
       });
 
-      // Footer
       const footerY = page.mode === "auto"
         ? reviewCardY + textBoxH + gap
         : H - bottomPad - 24;
@@ -1441,7 +1453,6 @@
       }
     });
 
-    // Initialize cleanly
     initColorSwatches();
     setYearValue("2026", null);
     loadPage(0);
