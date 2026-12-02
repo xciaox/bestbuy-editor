@@ -152,6 +152,44 @@
 
   <main class="w-full max-w-md mx-auto px-3 pt-3 space-y-3">
 
+    <!-- AI Batch Import Panel -->
+    <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-zinc-200 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-extrabold text-zinc-800">AI一括リサーチ＆タブ反映</span>
+        <button
+          type="button"
+          id="copyPromptBtn"
+          class="px-3 py-1.5 rounded-xl bg-zinc-900 text-white text-[11px] font-bold active:scale-[0.98] transition shrink-0"
+        >
+          プロンプトをコピー
+        </button>
+      </div>
+
+      <textarea
+        id="aiJsonInput"
+        rows="3"
+        placeholder='{ "brand": "SHIMBI METHOD（シンビメソッド）", "title": "W酵素洗顔フォーム", "subtitle": "120g／1,320円（税込）" }, { "brand": "RMK", "title": "デューイーメルト リップカラー", "subtitle": "3,080円（税込・レフィル）" }'
+        class="w-full px-3 py-2 rounded-xl border border-zinc-300 bg-zinc-50 text-[11px] font-mono text-zinc-900 focus:bg-white focus:border-zinc-900 focus:outline-none"
+      ></textarea>
+
+      <div class="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          id="clearAiJsonBtn"
+          class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-600 text-[11px] font-bold active:scale-95 transition"
+        >
+          クリア
+        </button>
+        <button
+          type="button"
+          id="applyAiJsonBtn"
+          class="flex-1 py-2 px-3 rounded-xl bg-zinc-900 text-white text-xs font-bold active:scale-[0.98] transition"
+        >
+          複数タブに一括反映
+        </button>
+      </div>
+    </section>
+
     <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-zinc-200 space-y-3">
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -409,6 +447,14 @@
   </div>
 
   <script>
+    const BATCH_RESEARCH_PROMPT = `次の商品名を検索して調べ、JSONだけを出力してください。余計な説明や前置きは不要です。
+
+形式:
+{ "brand": "ブランド名", "title": "商品名", "subtitle": "価格・容量・特徴" }, { "brand": "ブランド名", "title": "商品名", "subtitle": "価格・容量・特徴" }
+
+商品名一覧:
+【ここに商品名を1行ずつ入力】`;
+
     const PRESET_COLORS = [
       "#E0F2FE",
       "#DCFCE7",
@@ -455,6 +501,16 @@
       });
     }
 
+    function isPageBlank(page) {
+      return (
+        !(page.brand && page.brand.trim()) &&
+        !(page.title && page.title.trim()) &&
+        !(page.subtitle && page.subtitle.trim()) &&
+        !(page.review && page.review.trim()) &&
+        !page.img
+      );
+    }
+
     const pages = [createNewPage(0)];
     let activePageIndex = 0;
     let renderTimer = null;
@@ -466,6 +522,11 @@
     const pageTabBar = document.getElementById("pageTabBar");
     const tabNameInput = document.getElementById("tabNameInput");
     const yearInput = document.getElementById("yearInput");
+
+    const copyPromptBtn = document.getElementById("copyPromptBtn");
+    const aiJsonInput = document.getElementById("aiJsonInput");
+    const clearAiJsonBtn = document.getElementById("clearAiJsonBtn");
+    const applyAiJsonBtn = document.getElementById("applyAiJsonBtn");
 
     const imageFileInput = document.getElementById("imageFileInput");
     const uploadImageBtn = document.getElementById("uploadImageBtn");
@@ -519,6 +580,154 @@
         toastBox.classList.add("hidden");
       }, 3200);
     }
+
+    // ==========================================
+    // AI Prompt Copy & Batch JSON Parser
+    // ==========================================
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (err) {
+          // Fallback below
+        }
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (err) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    copyPromptBtn.addEventListener("click", async () => {
+      const ok = await copyTextToClipboard(BATCH_RESEARCH_PROMPT);
+      showToast(ok ? "一括リサーチ用プロンプトをコピーしました" : "コピーできませんでした");
+    });
+
+    clearAiJsonBtn.addEventListener("click", () => {
+      aiJsonInput.value = "";
+    });
+
+    function parseAiItems(rawText) {
+      const cleaned = (rawText || "")
+        .replace(/```json\s*/gi, "")
+        .replace(/```\s*/g, "")
+        .trim();
+      if (!cleaned) return [];
+
+      // Try direct JSON parse first (array or single object)
+      try {
+        const direct = JSON.parse(cleaned);
+        if (Array.isArray(direct)) return direct.filter((v) => v && typeof v === "object");
+        if (direct && typeof direct === "object") return [direct];
+      } catch (err) {
+        // Fallback for comma-separated objects like `{...}, {...}`
+      }
+
+      // Extract balanced {...} blocks so `{...}, {...}` without outer `[...]` works cleanly
+      const objects = [];
+      let depth = 0;
+      let start = -1;
+      let inString = false;
+      let escaped = false;
+
+      for (let i = 0; i < cleaned.length; i++) {
+        const ch = cleaned[i];
+        if (escaped) {
+          escaped = false;
+          continue;
+        }
+        if (ch === "\\") {
+          escaped = true;
+          continue;
+        }
+        if (ch === '"') {
+          inString = !inString;
+          continue;
+        }
+        if (inString) continue;
+
+        if (ch === "{") {
+          if (depth === 0) start = i;
+          depth++;
+        } else if (ch === "}") {
+          depth--;
+          if (depth === 0 && start !== -1) {
+            const chunk = cleaned.slice(start, i + 1);
+            try {
+              const parsedObj = JSON.parse(chunk);
+              if (parsedObj && typeof parsedObj === "object" && !Array.isArray(parsedObj)) {
+                objects.push(parsedObj);
+              }
+            } catch (e) {
+              // Skip malformed block
+            }
+            start = -1;
+          }
+        }
+      }
+
+      return objects;
+    }
+
+    applyAiJsonBtn.addEventListener("click", () => {
+      const items = parseAiItems(aiJsonInput.value);
+      if (!items.length) {
+        showToast("JSONを読み取れませんでした。形式を確認してください");
+        return;
+      }
+
+      syncDomToPage();
+
+      // If only the initial single blank page exists, overwrite it starting at index 0
+      const startIndex =
+        pages.length === 1 && isPageBlank(pages[0])
+          ? 0
+          : pages.length;
+
+      const templateStyle = {
+        bgColor: pages[activePageIndex].bgColor,
+        mode: pages[activePageIndex].mode,
+        fontSize: pages[activePageIndex].fontSize
+      };
+
+      items.forEach((item, offset) => {
+        const targetIdx = startIndex + offset;
+        let page = pages[targetIdx];
+        if (!page) {
+          page = createNewPage(targetIdx);
+          page.bgColor = templateStyle.bgColor;
+          page.mode = templateStyle.mode;
+          page.fontSize = templateStyle.fontSize;
+          pages.push(page);
+        }
+
+        const brand = typeof item.brand === "string" ? item.brand.trim() : "";
+        const title = typeof item.title === "string" ? item.title.trim() : "";
+        const subtitle = typeof item.subtitle === "string" ? item.subtitle.trim() : "";
+
+        if (brand) page.brand = brand;
+        if (title) page.title = title;
+        if (subtitle) page.subtitle = subtitle;
+
+        if (!page.customTabName) {
+          page.tabName = (title || brand || "新規ページ").split("\n")[0].slice(0, 12);
+        }
+      });
+
+      loadPage(startIndex);
+      showToast(`${items.length}件をタブに反映しました`);
+    });
 
     function setYearValue(val, source) {
       const cleaned = (val || "").replace(/\s+/g, "").slice(0, 8);
