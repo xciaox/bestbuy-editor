@@ -6,12 +6,9 @@
 <title>BEST BUY Story Editor</title>
 <style>
   :root {
-    --bg: #f4f4f6;
-    --card: #ffffff;
-    --border: #e2e4e9;
+    --bg: #f2f3f5;
+    --border: #e0e2e7;
     --text: #1a1a1a;
-    --sub: #666b75;
-    --accent: #1a1a1a;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -19,71 +16,54 @@
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-    padding-bottom: 110px;
+    padding-bottom: 150px;
   }
-  header.app-bar {
+  /* 上部タブ＆ツールバー */
+  .top-bar {
     position: sticky; top: 0; z-index: 30;
-    background: rgba(255,255,255,0.94);
+    background: rgba(255,255,255,0.95);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
-    padding: 10px 14px;
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  header.app-bar h1 { font-size: 15px; margin: 0; font-weight: 800; }
-  .icon-btn {
-    border: 1px solid var(--border); background: #fff; color: var(--text);
-    border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
   }
   .tabs {
-    display: flex; gap: 6px; overflow-x: auto; padding: 10px 14px;
-    background: #fff; border-bottom: 1px solid var(--border);
+    display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px;
   }
   .tabs::-webkit-scrollbar { display: none; }
   .tab {
     flex-shrink: 0; border: 1px solid var(--border); background: #f8f9fa;
-    border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+    border-radius: 999px; padding: 5px 13px; font-size: 12px; font-weight: 700; cursor: pointer;
   }
   .tab.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
-  .container { max-width: 540px; margin: 0 auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; }
-  .panel {
-    background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+  .quick-tools {
+    display: flex; gap: 8px; overflow-x: auto; padding: 6px 12px 10px;
+    align-items: center; border-top: 1px solid #f0f0f2;
   }
-  .panel-title { font-size: 12px; font-weight: 800; color: var(--sub); margin: 0 0 10px 0; display: flex; justify-content: space-between; align-items: center; }
-  .row { display: flex; gap: 8px; margin-bottom: 8px; }
-  .row:last-child { margin-bottom: 0; }
-  input[type="text"], textarea, select {
-    width: 100%; border: 1px solid var(--border); border-radius: 10px;
-    padding: 9px 11px; font-size: 14px; font-family: inherit; background: #fafafa; color: var(--text);
-  }
-  input[type="text"]:focus, textarea:focus { outline: none; border-color: #1a1a1a; background: #fff; }
-  textarea { resize: vertical; line-height: 1.5; }
-  .btn {
-    border: none; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 700;
-    cursor: pointer; background: #1a1a1a; color: #fff; white-space: nowrap;
-  }
-  .btn.secondary { background: #eef0f4; color: #1a1a1a; }
-  .btn.sm { padding: 6px 10px; font-size: 12px; }
-  .swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .quick-tools::-webkit-scrollbar { display: none; }
   .swatch {
-    width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(0,0,0,0.12); cursor: pointer;
+    flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid rgba(0,0,0,0.12); cursor: pointer;
   }
-  .swatch.active { border: 2.5px solid #1a1a1a; transform: scale(1.08); }
-  /* 楽天検索結果リスト */
-  .search-results {
-    display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; margin-top: 10px;
+  .swatch.active { border: 2.5px solid #1a1a1a; transform: scale(1.12); }
+  .color-picker-btn {
+    flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+    border: 1px dashed #888; background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+    position: relative; overflow: hidden; cursor: pointer;
   }
-  .rakuten-item {
-    display: flex; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--border);
-    border-radius: 10px; background: #fff; cursor: pointer;
+  .color-picker-btn input {
+    position: absolute; inset: -10px; opacity: 0; width: 44px; height: 44px; cursor: pointer;
   }
-  .rakuten-item img { width: 54px; height: 54px; object-fit: contain; border-radius: 6px; background: #f8f8f8; flex-shrink: 0; }
-  .rakuten-info { flex: 1; min-width: 0; }
-  .rakuten-name { font-size: 12px; font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .rakuten-shop { font-size: 11px; color: var(--sub); margin-top: 2px; }
-  /* プレビュー枠（1080px基準を画面幅に縮小表示） */
+  .pill-select, .pill-btn {
+    flex-shrink: 0; border: 1px solid var(--border); background: #fff;
+    border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; color: var(--text);
+  }
+
+  /* プレビューエリア */
+  .stage {
+    padding: 12px; display: flex; justify-content: center;
+  }
   .preview-wrap {
-    width: 100%; overflow: hidden; border-radius: 16px; border: 1px solid var(--border);
-    background: #ddd; display: flex; justify-content: center;
+    width: 100%; max-width: 480px; overflow: hidden; border-radius: 16px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.08); background: #ddd;
   }
   #preview-scaler { transform-origin: top left; }
   #story-card {
@@ -91,228 +71,169 @@
     padding: 68px 64px 56px 64px; display: flex; flex-direction: column;
     font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
   }
+  /* 直接編集可能なテキスト要素 */
+  [contenteditable="true"] {
+    outline: none; border-radius: 8px; transition: background 0.15s;
+  }
+  [contenteditable="true"]:focus {
+    background: rgba(255,255,255,0.45);
+    box-shadow: 0 0 0 3px rgba(26,26,26,0.2);
+  }
   .st-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
-  .st-header-title { font-size: 28px; font-weight: 800; letter-spacing: 0.04em; }
+  .st-header-title { font-size: 28px; font-weight: 800; letter-spacing: 0.04em; min-width: 120px; }
   .st-badge {
     font-size: 26px; font-weight: 800; border: 3px solid #1A1A1A;
-    border-radius: 999px; padding: 6px 26px; line-height: 1.2;
+    border-radius: 999px; padding: 6px 26px; line-height: 1.2; min-width: 80px; text-align: center;
   }
   .st-brand { font-size: 30px; font-weight: 700; margin-bottom: 10px; }
   .st-title { font-size: 46px; font-weight: 800; line-height: 1.32; margin-bottom: 14px; white-space: pre-wrap; }
   .st-sub { font-size: 25px; font-weight: 600; color: #333333; line-height: 1.4; }
   .st-hr { border: none; border-top: 2px solid #1A1A1A; margin: 26px 0 34px 0; }
+
+  /* 画像エリア（直接タップ＆ドラッグ操作） */
   .st-img-card {
     background: #FFFFFF; border-radius: 32px; padding: 28px; margin-bottom: 28px;
     box-shadow: 0 4px 20px rgba(0,0,0,0.03); display: flex; gap: 20px; align-items: center; justify-content: center;
   }
   .st-img-slot {
-    flex: 1; position: relative; overflow: hidden; border-radius: 16px; background: #f8f9fa;
-    display: flex; align-items: center; justify-content: center;
+    flex: 1; position: relative; overflow: hidden; border-radius: 18px; background: #f7f8fa;
+    display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab;
   }
-  .st-img-slot img { display: block; transform-origin: center center; user-select: none; }
-  .st-img-placeholder { color: #999; font-size: 26px; font-weight: 700; padding: 80px 20px; text-align: center; }
+  .st-img-slot.selected { box-shadow: 0 0 0 4px #1a1a1a; }
+  .st-img-slot img {
+    display: block; transform-origin: center center; pointer-events: none; user-select: none;
+  }
+  .st-img-empty {
+    width: 100%; padding: 90px 20px; text-align: center; color: #888;
+    font-size: 26px; font-weight: 700; border: 3px dashed #d5d8de; border-radius: 18px; cursor: pointer;
+  }
+
+  /* レビューエリア */
   .st-rev-card {
     background: #FFFFFF; border-radius: 32px; padding: 44px 46px; margin-bottom: 34px;
     box-shadow: 0 4px 20px rgba(0,0,0,0.03);
   }
-  .st-rev-text { font-size: 32px; line-height: 1.72; font-weight: 500; margin: 0; white-space: pre-wrap; }
+  .st-rev-text {
+    font-size: 32px; line-height: 1.72; font-weight: 500; margin: 0; white-space: pre-wrap; min-height: 80px;
+  }
+  .st-rev-text:focus { background: #f8f9fb; }
+
   .st-footer {
     margin-top: auto; display: flex; justify-content: space-between; align-items: center;
     font-size: 26px; font-weight: 700; color: #2B2B2B;
   }
-  /* 画像調整コントロール */
-  .img-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .img-box { border: 1px solid var(--border); border-radius: 12px; padding: 10px; background: #fafafa; }
-  .img-box label { font-size: 11px; font-weight: 700; color: var(--sub); display: block; margin-top: 6px; }
-  input[type="range"] { width: 100%; margin: 2px 0; }
-  /* 下部固定バー */
-  .bottom-bar {
+
+  /* 下部フローティング操作バー */
+  .bottom-dock {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-    background: rgba(255,255,255,0.96); backdrop-filter: blur(10px);
-    border-top: 1px solid var(--border); padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-    display: flex; gap: 8px; justify-content: center;
+    background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 8px;
   }
-  .bottom-bar .btn { flex: 1; max-width: 260px; padding: 12px; font-size: 14px; }
-  /* モーダル */
+  .dock-row {
+    display: flex; gap: 8px; align-items: center; justify-content: center; max-width: 500px; margin: 0 auto; width: 100%;
+  }
+  .btn {
+    border: none; border-radius: 12px; padding: 11px 14px; font-size: 13px; font-weight: 700;
+    cursor: pointer; background: #1a1a1a; color: #fff; white-space: nowrap;
+  }
+  .btn.secondary { background: #eef0f4; color: #1a1a1a; }
+  .btn.sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+
+  /* 保存モーダル */
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 60;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 60;
     display: none; align-items: center; justify-content: center; padding: 16px;
   }
   .modal-bg.open { display: flex; }
   .modal {
-    background: #fff; border-radius: 18px; padding: 18px; width: 100%; max-width: 420px;
+    background: #fff; border-radius: 18px; padding: 18px; width: 100%; max-width: 420px; text-align: center;
   }
-  .modal h2 { margin: 0 0 8px 0; font-size: 16px; }
-  .modal p { font-size: 12px; color: var(--sub); line-height: 1.5; margin: 0 0 12px 0; }
-  #export-preview-img { width: 100%; border-radius: 12px; border: 1px solid var(--border); margin-top: 10px; }
+  .modal h2 { margin: 0 0 6px 0; font-size: 16px; }
+  .modal p { font-size: 12px; color: #555; margin: 0 0 10px 0; line-height: 1.5; }
+  #export-preview-img { width: 100%; max-height: 55vh; object-fit: contain; border-radius: 12px; border: 1px solid var(--border); }
 </style>
 </head>
 <body>
 
-<header class="app-bar">
-  <h1>BEST BUY エディタ</h1>
-  <button class="icon-btn" onclick="openModal('rakuten-modal')">⚙️ 楽天API設定</button>
-</header>
-
-<div class="tabs" id="tabs"></div>
-
-<div class="container">
-  <!-- 通販検索パネル -->
-  <div class="panel">
-    <div class="panel-title">
-      <span>🔍 楽天市場から商品情報を自動入力</span>
-      <span id="api-status" style="font-size:11px; color:#888;">未設定</span>
-    </div>
-    <div class="row">
-      <input type="text" id="rakuten-query" placeholder="例：ルンバ Mini F155460 / UGREEN MagFlow" onkeydown="if(event.key==='Enter')searchRakuten()" />
-      <button class="btn" onclick="searchRakuten()">検索</button>
-    </div>
-    <div id="rakuten-results" class="search-results"></div>
+<div class="top-bar">
+  <div class="tabs" id="tabs"></div>
+  <div class="quick-tools">
+    <div id="swatches" style="display:flex;gap:6px;align-items:center;"></div>
+    <label class="color-picker-btn" title="好きな色を選ぶ">
+      <input type="color" id="custom-color" oninput="changeBgColor(this.value)" />
+    </label>
+    <select class="pill-select" id="in-sizeMode" onchange="changeSizeMode(this.value)">
+      <option value="auto">自動フィット</option>
+      <option value="full">9:16 フル</option>
+      <option value="half">半分サイズ</option>
+    </select>
+    <button class="pill-btn" onclick="changeFontSize(-2)">文字A-</button>
+    <button class="pill-btn" onclick="changeFontSize(2)">文字A+</button>
+    <button class="pill-btn" onclick="applyHeaderFooterAll()">年号一括反映</button>
   </div>
+</div>
 
-  <!-- プレビュー -->
+<div class="stage">
   <div class="preview-wrap" id="preview-wrap">
     <div id="preview-scaler">
       <div id="story-card">
         <div class="st-top">
-          <div class="st-header-title" id="pv-headerTitle"></div>
-          <div class="st-badge" id="pv-num"></div>
+          <div class="st-header-title" id="pv-headerTitle" contenteditable="true" onblur="syncText('headerTitle', this)"></div>
+          <div class="st-badge" id="pv-num" contenteditable="true" onblur="syncText('num', this)"></div>
         </div>
-        <div class="st-brand" id="pv-brand"></div>
-        <div class="st-title" id="pv-title"></div>
-        <div class="st-sub" id="pv-subtitle"></div>
+        <div class="st-brand" id="pv-brand" contenteditable="true" onblur="syncText('brand', this)"></div>
+        <div class="st-title" id="pv-title" contenteditable="true" onblur="syncText('title', this)"></div>
+        <div class="st-sub" id="pv-subtitle" contenteditable="true" onblur="syncText('subtitle', this)"></div>
         <hr class="st-hr" />
         <div class="st-img-card" id="pv-img-card"></div>
         <div class="st-rev-card">
-          <p class="st-rev-text" id="pv-review"></p>
+          <p class="st-rev-text" id="pv-review" contenteditable="true" onblur="syncText('review', this)"></p>
         </div>
         <div class="st-footer">
-          <span id="pv-footerTitle"></span>
-          <span id="pv-itemLabel"></span>
+          <span id="pv-footerTitle" contenteditable="true" onblur="syncText('footerTitle', this)"></span>
+          <span id="pv-itemLabel" contenteditable="true" onblur="syncText('itemLabel', this)"></span>
         </div>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- 画像アップロード＆位置・ズーム調整 -->
-  <div class="panel">
-    <div class="panel-title">
-      <span>🖼️ 商品画像（1〜2枚・自動比率フィット）</span>
-      <button class="btn secondary sm" onclick="resetImages()">画像クリア</button>
-    </div>
-    <div class="img-controls">
-      <div class="img-box">
-        <input type="file" accept="image/*" id="file-0" style="display:none" onchange="handleFile(0, this.files[0])" />
-        <button class="btn secondary sm" style="width:100%" onclick="document.getElementById('file-0').click()">1枚目を選ぶ</button>
-        <label>拡大: <span id="lbl-z0">100</span>%</label>
-        <input type="range" min="50" max="220" value="100" id="rng-z0" oninput="updateImgAdj(0,'scale',this.value)" />
-        <label>左右位置</label>
-        <input type="range" min="-150" max="150" value="0" id="rng-x0" oninput="updateImgAdj(0,'x',this.value)" />
-        <label>上下位置</label>
-        <input type="range" min="-150" max="150" value="0" id="rng-y0" oninput="updateImgAdj(0,'y',this.value)" />
-      </div>
-      <div class="img-box">
-        <input type="file" accept="image/*" id="file-1" style="display:none" onchange="handleFile(1, this.files[0])" />
-        <button class="btn secondary sm" style="width:100%" onclick="document.getElementById('file-1').click()">2枚目を選ぶ(任意)</button>
-        <label>拡大: <span id="lbl-z1">100</span>%</label>
-        <input type="range" min="50" max="220" value="100" id="rng-z1" oninput="updateImgAdj(1,'scale',this.value)" />
-        <label>左右位置</label>
-        <input type="range" min="-150" max="150" value="0" id="rng-x1" oninput="updateImgAdj(1,'x',this.value)" />
-        <label>上下位置</label>
-        <input type="range" min="-150" max="150" value="0" id="rng-y1" oninput="updateImgAdj(1,'y',this.value)" />
-      </div>
-    </div>
+<input type="file" accept="image/*" id="file-0" style="display:none" onchange="handleFile(0, this.files[0])" />
+<input type="file" accept="image/*" id="file-1" style="display:none" onchange="handleFile(1, this.files[0])" />
+
+<div class="bottom-dock">
+  <div class="dock-row" id="img-toolbar">
+    <button class="btn secondary sm" onclick="document.getElementById('file-0').click()">📷 写真1</button>
+    <button class="btn secondary sm" onclick="document.getElementById('file-1').click()">📷 写真2</button>
+    <span style="font-size:11px;font-weight:700;color:#666;">拡大</span>
+    <input type="range" id="zoom-slider" min="50" max="240" value="100" style="flex:1;" oninput="setSelectedZoom(this.value)" />
+    <button class="btn secondary sm" onclick="clearSelectedImg()">削除</button>
   </div>
-
-  <!-- テキスト編集パネル -->
-  <div class="panel">
-    <div class="panel-title"><span>✏️ テキスト・年号編集</span></div>
-    <div class="row">
-      <input type="text" id="in-headerTitle" placeholder="ヘッダー見出し (例: 2026 BEST BUY)" oninput="updateField('headerTitle', this.value)" />
-      <input type="text" id="in-num" style="max-width:95px" placeholder="#01" oninput="updateField('num', this.value)" />
-    </div>
-    <div class="row">
-      <input type="text" id="in-brand" placeholder="ブランド名" oninput="updateField('brand', this.value)" />
-    </div>
-    <div class="row">
-      <textarea id="in-title" rows="2" placeholder="正式商品名（改行可）" oninput="updateField('title', this.value)"></textarea>
-    </div>
-    <div class="row">
-      <input type="text" id="in-subtitle" placeholder="スペック・カラー ｜ 特徴" oninput="updateField('subtitle', this.value)" />
-    </div>
-    <div class="row">
-      <textarea id="in-review" rows="5" placeholder="レビュー本文" oninput="updateField('review', this.value)"></textarea>
-    </div>
-    <div class="row">
-      <input type="text" id="in-footerTitle" placeholder="フッター見出し (例: 2026年買って良かったもの)" oninput="updateField('footerTitle', this.value)" />
-      <input type="text" id="in-itemLabel" style="max-width:110px" placeholder="ITEM 01" oninput="updateField('itemLabel', this.value)" />
-    </div>
-    <div class="row">
-      <button class="btn secondary sm" style="width:100%" onclick="applyHeaderFooterAll()">年号・見出しを全タブに一括反映</button>
-    </div>
-  </div>
-
-  <!-- 背景色・サイズ設定 -->
-  <div class="panel">
-    <div class="panel-title"><span>🎨 背景色・出力サイズ</span></div>
-    <div class="swatches" id="swatches" style="margin-bottom:10px"></div>
-    <div class="row">
-      <input type="text" id="in-bgColor" placeholder="#ECE5BD" oninput="updateField('bgColor', this.value)" />
-      <select id="in-sizeMode" onchange="updateField('sizeMode', this.value)">
-        <option value="auto">自動フィット（余白なし）</option>
-        <option value="full">9:16 フル（1080×1920）</option>
-        <option value="half">半分サイズ（1080×960）</option>
-      </select>
-    </div>
-    <div class="row">
-      <label style="font-size:12px; font-weight:700; color:var(--sub); display:flex; align-items:center; gap:8px; width:100%;">
-        本文文字サイズ
-        <input type="range" min="24" max="42" value="32" id="in-fontSize" oninput="updateField('fontSize', Number(this.value))" />
-      </label>
-    </div>
+  <div class="dock-row">
+    <button class="btn secondary" onclick="addNewItem()">＋ 新規ページ</button>
+    <button class="btn" style="flex:1;" onclick="exportJPEG()">JPEGを作成・保存</button>
   </div>
 </div>
 
-<!-- 下部固定バー -->
-<div class="bottom-bar">
-  <button class="btn secondary" onclick="addNewItem()">＋ 新規追加</button>
-  <button class="btn" onclick="exportJPEG()">JPEGを作成・保存</button>
-</div>
-
-<!-- 楽天API設定モーダル -->
-<div class="modal-bg" id="rakuten-modal" onclick="if(event.target===this)closeModal('rakuten-modal')">
-  <div class="modal">
-    <h2>楽天市場API アプリID設定</h2>
-    <p>楽天ウェブサービス（無料）で取得した「アプリID（applicationId）」を入力すると、通販検索から商品名・画像を自動取得できます。入力したIDはこの端末のブラウザ内にのみ保存されます。</p>
-    <div class="row">
-      <input type="text" id="rakuten-app-id" placeholder="例: 1098765432109876543" />
-    </div>
-    <div class="row" style="margin-top:12px; justify-content:flex-end;">
-      <button class="btn secondary" onclick="closeModal('rakuten-modal')">閉じる</button>
-      <button class="btn" onclick="saveRakutenId()">保存する</button>
-    </div>
-  </div>
-</div>
-
-<!-- JPEG保存モーダル -->
 <div class="modal-bg" id="export-modal" onclick="if(event.target===this)closeModal('export-modal')">
-  <div class="modal" style="text-align:center;">
+  <div class="modal">
     <h2>JPEG画像が完成しました</h2>
-    <p>iPhoneの場合は下の画像を<b>長押しして「"写真"に保存」</b>、または共有ボタンから保存できます。</p>
+    <p>iPhoneは下の画像を<b>長押しして「"写真"に保存」</b>、または下のボタンから保存できます。</p>
     <img id="export-preview-img" alt="Generated JPEG" />
-    <div class="row" style="margin-top:12px;">
+    <div class="dock-row" style="margin-top:12px;">
       <button class="btn secondary" style="flex:1" onclick="closeModal('export-modal')">閉じる</button>
-      <button class="btn" style="flex:1" onclick="downloadOrShareJPEG()">共有 / ファイル保存</button>
+      <button class="btn" style="flex:1" onclick="downloadOrShareJPEG()">共有 / 保存</button>
     </div>
   </div>
 </div>
 
 <script>
 const PALETTE = ['#ECE5BD','#DBEAF3','#DFCEB4','#DFEEFA','#F49EA3','#CCE1D1','#E5DFF2','#F5DFD6','#E6E8EC'];
-let items = [
-  createDefaultItem(1)
-];
+let items = [createDefaultItem(1)];
 let currentIdx = 0;
+let selectedSlot = 0;
 let lastExportDataUrl = '';
 
 function createDefaultItem(n) {
@@ -323,10 +244,10 @@ function createDefaultItem(n) {
     num: '#' + pad,
     itemLabel: 'ITEM ' + pad,
     bgColor: PALETTE[(n - 1) % PALETTE.length],
-    brand: 'ブランド名',
-    title: '商品名を入力または通販検索から取得',
-    subtitle: 'カラー・型番 ｜ 主な特徴スペック',
-    review: 'ここに実際に使ってみた感想やおすすめポイントを入力します。文章の行数に合わせて白い枠の高さが自動でフィットします。',
+    brand: 'ブランド名（タップして編集）',
+    title: '商品名をタップして直接入力',
+    subtitle: 'カラー・型番 ｜ スペックや特徴',
+    review: 'ここをタップしてレビュー文章を直接入力できます。\n改行や行数に合わせて白いカードと全体の縦幅が自動でフィットします。',
     sizeMode: 'auto',
     fontSize: 32,
     images: [
@@ -337,27 +258,10 @@ function createDefaultItem(n) {
 }
 
 function init() {
-  const savedId = localStorage.getItem('rakuten_app_id') || '';
-  document.getElementById('rakuten-app-id').value = savedId;
-  updateApiStatus();
   renderSwatches();
   renderTabs();
-  loadCurrentToForm();
+  renderAll();
   window.addEventListener('resize', updatePreviewScale);
-}
-
-function updateApiStatus() {
-  const id = localStorage.getItem('rakuten_app_id');
-  const el = document.getElementById('api-status');
-  el.textContent = id ? 'API連携済' : '右上の⚙️からID設定';
-  el.style.color = id ? '#15803d' : '#888';
-}
-
-function saveRakutenId() {
-  const val = document.getElementById('rakuten-app-id').value.trim();
-  localStorage.setItem('rakuten_app_id', val);
-  updateApiStatus();
-  closeModal('rakuten-modal');
 }
 
 function renderSwatches() {
@@ -367,63 +271,27 @@ function renderSwatches() {
     const d = document.createElement('div');
     d.className = 'swatch' + (items[currentIdx].bgColor.toUpperCase() === hex ? ' active' : '');
     d.style.background = hex;
-    d.onclick = () => {
-      updateField('bgColor', hex);
-      document.getElementById('in-bgColor').value = hex;
-      renderSwatches();
-    };
+    d.onclick = () => changeBgColor(hex);
     wrap.appendChild(d);
   });
 }
 
-function renderTabs() {
-  const wrap = document.getElementById('tabs');
-  wrap.innerHTML = '';
-  items.forEach((it, idx) => {
-    const b = document.createElement('button');
-    b.className = 'tab' + (idx === currentIdx ? ' active' : '');
-    b.textContent = `${it.num} ${it.brand !== 'ブランド名' ? it.brand.slice(0,8) : ''}`;
-    b.onclick = () => { currentIdx = idx; renderTabs(); renderSwatches(); loadCurrentToForm(); };
-    wrap.appendChild(b);
-  });
-}
-
-function addNewItem() {
-  items.push(createDefaultItem(items.length + 1));
-  currentIdx = items.length - 1;
-  renderTabs();
+function changeBgColor(hex) {
+  items[currentIdx].bgColor = hex;
   renderSwatches();
-  loadCurrentToForm();
+  document.getElementById('story-card').style.background = hex;
 }
 
-function loadCurrentToForm() {
-  const it = items[currentIdx];
-  document.getElementById('in-headerTitle').value = it.headerTitle;
-  document.getElementById('in-num').value = it.num;
-  document.getElementById('in-brand').value = it.brand;
-  document.getElementById('in-title').value = it.title;
-  document.getElementById('in-subtitle').value = it.subtitle;
-  document.getElementById('in-review').value = it.review;
-  document.getElementById('in-footerTitle').value = it.footerTitle;
-  document.getElementById('in-itemLabel').value = it.itemLabel;
-  document.getElementById('in-bgColor').value = it.bgColor;
-  document.getElementById('in-sizeMode').value = it.sizeMode;
-  document.getElementById('in-fontSize').value = it.fontSize;
-
-  [0, 1].forEach(i => {
-    document.getElementById('rng-z' + i).value = it.images[i].scale;
-    document.getElementById('lbl-z' + i).textContent = it.images[i].scale;
-    document.getElementById('rng-x' + i).value = it.images[i].x;
-    document.getElementById('rng-y' + i).value = it.images[i].y;
-  });
-  renderPreview();
+function changeSizeMode(mode) {
+  items[currentIdx].sizeMode = mode;
+  renderAll();
 }
 
-function updateField(key, val) {
-  items[currentIdx][key] = val;
-  if (key === 'num' || key === 'brand') renderTabs();
-  if (key === 'bgColor') renderSwatches();
-  renderPreview();
+function changeFontSize(delta) {
+  const next = Math.min(44, Math.max(22, items[currentIdx].fontSize + delta));
+  items[currentIdx].fontSize = next;
+  document.getElementById('pv-review').style.fontSize = next + 'px';
+  requestAnimationFrame(updatePreviewScale);
 }
 
 function applyHeaderFooterAll() {
@@ -432,7 +300,38 @@ function applyHeaderFooterAll() {
     it.headerTitle = headerTitle;
     it.footerTitle = footerTitle;
   });
-  alert('全タブに見出し・年号を反映しました');
+  alert('現在の年号・見出しをすべてのタブに反映しました');
+}
+
+function renderTabs() {
+  const wrap = document.getElementById('tabs');
+  wrap.innerHTML = '';
+  items.forEach((it, idx) => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (idx === currentIdx ? ' active' : '');
+    b.textContent = it.num || `#0${idx + 1}`;
+    b.onclick = () => { currentIdx = idx; selectedSlot = 0; renderTabs(); renderSwatches(); renderAll(); };
+    wrap.appendChild(b);
+  });
+}
+
+function addNewItem() {
+  const prev = items[currentIdx];
+  const next = createDefaultItem(items.length + 1);
+  next.headerTitle = prev.headerTitle;
+  next.footerTitle = prev.footerTitle;
+  items.push(next);
+  currentIdx = items.length - 1;
+  selectedSlot = 0;
+  renderTabs();
+  renderSwatches();
+  renderAll();
+}
+
+function syncText(key, el) {
+  items[currentIdx][key] = el.innerText;
+  if (key === 'num') renderTabs();
+  requestAnimationFrame(updatePreviewScale);
 }
 
 function handleFile(slot, file) {
@@ -440,343 +339,43 @@ function handleFile(slot, file) {
   const reader = new FileReader();
   reader.onload = e => {
     items[currentIdx].images[slot] = { src: e.target.result, scale: 100, x: 0, y: 0 };
-    loadCurrentToForm();
+    selectedSlot = slot;
+    renderAll();
   };
   reader.readAsDataURL(file);
 }
 
-function updateImgAdj(slot, prop, val) {
-  items[currentIdx].images[slot][prop] = Number(val);
-  if (prop === 'scale') document.getElementById('lbl-z' + slot).textContent = val;
-  renderPreview();
+function setSelectedZoom(val) {
+  const im = items[currentIdx].images[selectedSlot];
+  if (!im || !im.src) return;
+  im.scale = Number(val);
+  renderImages();
 }
 
-function resetImages() {
-  items[currentIdx].images = [
-    { src: '', scale: 100, x: 0, y: 0 },
-    { src: '', scale: 100, x: 0, y: 0 }
-  ];
-  loadCurrentToForm();
+function clearSelectedImg() {
+  items[currentIdx].images[selectedSlot] = { src: '', scale: 100, x: 0, y: 0 };
+  if (selectedSlot === 1) selectedSlot = 0;
+  renderAll();
 }
 
-function renderPreview() {
+function renderAll() {
   const it = items[currentIdx];
   const card = document.getElementById('story-card');
   card.style.background = it.bgColor;
+  document.getElementById('in-sizeMode').value = it.sizeMode;
 
   if (it.sizeMode === 'full') card.style.minHeight = '1920px';
   else if (it.sizeMode === 'half') card.style.minHeight = '960px';
   else card.style.minHeight = 'auto';
 
-  document.getElementById('pv-headerTitle').textContent = it.headerTitle;
-  document.getElementById('pv-num').textContent = it.num;
-  document.getElementById('pv-brand').textContent = it.brand;
-  document.getElementById('pv-title').textContent = it.title;
-  document.getElementById('pv-subtitle').textContent = it.subtitle;
-  document.getElementById('pv-footerTitle').textContent = it.footerTitle;
-  document.getElementById('pv-itemLabel').textContent = it.itemLabel;
+  document.getElementById('pv-headerTitle').innerText = it.headerTitle;
+  document.getElementById('pv-num').innerText = it.num;
+  document.getElementById('pv-brand').innerText = it.brand;
+  document.getElementById('pv-title').innerText = it.title;
+  document.getElementById('pv-subtitle').innerText = it.subtitle;
+  document.getElementById('pv-footerTitle').innerText = it.footerTitle;
+  document.getElementById('pv-itemLabel').innerText = it.itemLabel;
 
   const revEl = document.getElementById('pv-review');
-  revEl.textContent = it.review;
-  revEl.style.fontSize = it.fontSize + 'px';
-
-  const imgCard = document.getElementById('pv-img-card');
-  imgCard.innerHTML = '';
-  const activeImgs = it.images.filter(im => im.src);
-  if (activeImgs.length === 0) {
-    imgCard.innerHTML = '<div class="st-img-placeholder">商品画像（通販検索または写真選択で自動フィット）</div>';
-  } else {
-    activeImgs.forEach(im => {
-      const slot = document.createElement('div');
-      slot.className = 'st-img-slot';
-      const img = document.createElement('img');
-      img.src = im.src;
-      img.style.width = '100%';
-      img.style.height = activeImgs.length === 2 ? '440px' : 'auto';
-      img.style.maxHeight = '640px';
-      img.style.objectFit = 'contain';
-      img.style.transform = `translate(${im.x}px, ${im.y}px) scale(${im.scale / 100})`;
-      slot.appendChild(img);
-      imgCard.appendChild(slot);
-    });
-  }
-  requestAnimationFrame(updatePreviewScale);
-}
-
-function updatePreviewScale() {
-  const wrap = document.getElementById('preview-wrap');
-  const scaler = document.getElementById('preview-scaler');
-  const card = document.getElementById('story-card');
-  const scale = wrap.clientWidth / 1080;
-  scaler.style.transform = `scale(${scale})`;
-  wrap.style.height = (card.offsetHeight * scale) + 'px';
-}
-
-/* 楽天市場API検索 & 自動整形 */
-async function searchRakuten() {
-  const appId = localStorage.getItem('rakuten_app_id');
-  if (!appId) { openModal('rakuten-modal'); return; }
-  const q = document.getElementById('rakuten-query').value.trim();
-  if (!q) return;
-
-  const resBox = document.getElementById('rakuten-results');
-  resBox.innerHTML = '<div style="font-size:12px;color:#666;padding:8px;">検索中...</div>';
-
-  try {
-    const url = `https://app.rakuten.co.jp/services/api/IchibaItem/Search/20220601?format=json&keyword=${encodeURIComponent(q)}&hits=8&applicationId=${encodeURIComponent(appId)}`;
-    const res = await fetch(url);
-    const data = await res.json();
-    if (!data.Items || data.Items.length === 0) {
-      resBox.innerHTML = '<div style="font-size:12px;color:#666;padding:8px;">該当商品が見つかりませんでした</div>';
-      return;
-    }
-    resBox.innerHTML = '';
-    data.Items.forEach(({ Item }) => {
-      const rawImg = (Item.mediumImageUrls?.[0]?.imageUrl || '').replace('?_ex=128x128', '?_ex=600x600');
-      const div = document.createElement('div');
-      div.className = 'rakuten-item';
-      div.innerHTML = `
-        <img src="${rawImg}" alt="" />
-        <div class="rakuten-info">
-          <div class="rakuten-name">${cleanRakutenTitle(Item.itemName)}</div>
-          <div class="rakuten-shop">${Item.shopName} / ¥${Number(Item.itemPrice).toLocaleString()}</div>
-        </div>
-      `;
-      div.onclick = () => applyRakutenItem(Item, rawImg);
-      resBox.appendChild(div);
-    });
-  } catch (e) {
-    resBox.innerHTML = '<div style="font-size:12px;color:#c00;padding:8px;">検索エラーが発生しました（アプリIDを確認してください）</div>';
-  }
-}
-
-function cleanRakutenTitle(raw) {
-  return raw
-    .replace(/【[^】]*】/g, ' ')
-    .replace(/\[[^\]]*\]/g, ' ')
-    .replace(/(送料無料|ポイント\d+倍|公式|正規品|楽天1位|あす楽|即納)/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-async function applyRakutenItem(item, imgUrl) {
-  const cleaned = cleanRakutenTitle(item.itemName);
-  const parts = cleaned.split(/\s+/);
-  const brandGuess = parts[0] || item.shopName;
-  const titleGuess = parts.slice(0, 5).join(' ');
-  const subGuess = parts.slice(5, 10).join(' ｜ ') || item.shopName;
-
-  items[currentIdx].brand = brandGuess;
-  items[currentIdx].title = titleGuess;
-  items[currentIdx].subtitle = subGuess;
-
-  // 画像をCORS対応でDataURL変換（Canvas書き出し用）
-  if (imgUrl) {
-    try {
-      const resp = await fetch(imgUrl);
-      const blob = await resp.blob();
-      const reader = new FileReader();
-      reader.onload = () => {
-        const slot = items[currentIdx].images[0].src ? 1 : 0;
-        items[currentIdx].images[slot] = { src: reader.result, scale: 100, x: 0, y: 0 };
-        loadCurrentToForm();
-      };
-      reader.readAsDataURL(blob);
-    } catch {
-      loadCurrentToForm();
-    }
-  } else {
-    loadCurrentToForm();
-  }
-  document.getElementById('rakuten-results').innerHTML = '';
-}
-
-/* Canvas高精細JPEG書き出し */
-async function exportJPEG() {
-  const it = items[currentIdx];
-  const W = 1080;
-  const padX = 64;
-  const innerW = W - padX * 2;
-
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
-
-  // テキスト折り返し計算用
-  const fontBase = '"Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif';
-  function wrapLines(text, maxW, font) {
-    ctx.font = font;
-    const result = [];
-    text.split('\n').forEach(para => {
-      if (!para) { result.push(''); return; }
-      let line = '';
-      for (const ch of para) {
-        if (ctx.measureText(line + ch).width > maxW && line) {
-          result.push(line);
-          line = ch;
-        } else {
-          line += ch;
-        }
-      }
-      result.push(line);
-    });
-    return result;
-  }
-
-  const titleLines = wrapLines(it.title, innerW, `800 46px ${fontBase}`);
-  const subLines = wrapLines(it.subtitle, innerW, `600 25px ${fontBase}`);
-  const revLines = wrapLines(it.review, innerW - 92, `500 ${it.fontSize}px ${fontBase}`);
-
-  // 画像ロード
-  const loadedImgs = [];
-  for (const im of it.images.filter(x => x.src)) {
-    const imgObj = await new Promise(r => {
-      const i = new Image();
-      i.onload = () => r({ img: i, adj: im });
-      i.onerror = () => r(null);
-      i.src = im.src;
-    });
-    if (imgObj) loadedImgs.push(imgObj);
-  }
-
-  // 高さ計算
-  let imgAreaH = 220;
-  if (loadedImgs.length === 1) {
-    const ratio = loadedImgs[0].img.height / loadedImgs[0].img.width;
-    imgAreaH = Math.min(640, Math.max(300, Math.round((innerW - 56) * ratio)));
-  } else if (loadedImgs.length === 2) {
-    imgAreaH = 440;
-  }
-  const imgCardH = imgAreaH + 56;
-  const revLineH = Math.round(it.fontSize * 1.72);
-  const revCardH = Math.max(160, revLines.length * revLineH + 88);
-
-  const headerH = 68 + 56 + 42 + (titleLines.length * 60) + (subLines.length * 35) + 60;
-  const contentTotalH = headerH + imgCardH + 28 + revCardH + 34 + 36 + 56;
-
-  let H = contentTotalH;
-  if (it.sizeMode === 'full') H = Math.max(1920, contentTotalH);
-  if (it.sizeMode === 'half') H = Math.max(960, contentTotalH);
-
-  canvas.width = W;
-  canvas.height = H;
-
-  // 背景
-  ctx.fillStyle = it.bgColor;
-  ctx.fillRect(0, 0, W, H);
-
-  // ヘッダー
-  ctx.fillStyle = '#1A1A1A';
-  ctx.font = `800 28px ${fontBase}`;
-  ctx.fillText(it.headerTitle, padX, 102);
-
-  ctx.font = `800 26px ${fontBase}`;
-  const badgeW = ctx.measureText(it.num).width + 52;
-  const badgeX = W - padX - badgeW;
-  roundRect(ctx, badgeX, 68, badgeW, 48, 24);
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = '#1A1A1A';
-  ctx.stroke();
-  ctx.fillText(it.num, badgeX + 26, 101);
-
-  let y = 158;
-  ctx.font = `700 30px ${fontBase}`;
-  ctx.fillText(it.brand, padX, y);
-  y += 54;
-
-  ctx.font = `800 46px ${fontBase}`;
-  titleLines.forEach(l => { ctx.fillText(l, padX, y); y += 60; });
-
-  ctx.fillStyle = '#333333';
-  ctx.font = `600 25px ${fontBase}`;
-  subLines.forEach(l => { ctx.fillText(l, padX, y); y += 35; });
-
-  y += 12;
-  ctx.beginPath();
-  ctx.moveTo(padX, y);
-  ctx.lineTo(W - padX, y);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = '#1A1A1A';
-  ctx.stroke();
-  y += 34;
-
-  // 上カード（画像）
-  roundRect(ctx, padX, y, innerW, imgCardH, 32);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fill();
-
-  if (loadedImgs.length > 0) {
-    const slotW = loadedImgs.length === 2 ? (innerW - 76) / 2 : (innerW - 56);
-    loadedImgs.forEach((item, idx) => {
-      const sx = padX + 28 + idx * (slotW + 20);
-      const sy = y + 28;
-      ctx.save();
-      roundRect(ctx, sx, sy, slotW, imgAreaH, 16);
-      ctx.clip();
-      const ratio = Math.min(slotW / item.img.width, imgAreaH / item.img.height);
-      const dw = item.img.width * ratio * (item.adj.scale / 100);
-      const dh = item.img.height * ratio * (item.adj.scale / 100);
-      const dx = sx + (slotW - dw) / 2 + item.adj.x;
-      const dy = sy + (imgAreaH - dh) / 2 + item.adj.y;
-      ctx.drawImage(item.img, dx, dy, dw, dh);
-      ctx.restore();
-    });
-  }
-  y += imgCardH + 28;
-
-  // 下カード（レビュー）
-  roundRect(ctx, padX, y, innerW, revCardH, 32);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fill();
-
-  ctx.fillStyle = '#1A1A1A';
-  ctx.font = `500 ${it.fontSize}px ${fontBase}`;
-  let ry = y + 44 + it.fontSize;
-  revLines.forEach(l => { ctx.fillText(l, padX + 46, ry); ry += revLineH; });
-
-  // フッター
-  const fy = H - 56;
-  ctx.fillStyle = '#2B2B2B';
-  ctx.font = `700 26px ${fontBase}`;
-  ctx.fillText(it.footerTitle, padX, fy);
-  const itemW = ctx.measureText(it.itemLabel).width;
-  ctx.fillText(it.itemLabel, W - padX - itemW, fy);
-
-  lastExportDataUrl = canvas.toDataURL('image/jpeg', 0.95);
-  document.getElementById('export-preview-img').src = lastExportDataUrl;
-  openModal('export-modal');
-}
-
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
-async function downloadOrShareJPEG() {
-  if (!lastExportDataUrl) return;
-  try {
-    const res = await fetch(lastExportDataUrl);
-    const blob = await res.blob();
-    const file = new File([blob], `bestbuy_${items[currentIdx].num.replace('#','')}.jpg`, { type: 'image/jpeg' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: 'BEST BUY' });
-      return;
-    }
-  } catch {}
-  const a = document.createElement('a');
-  a.href = lastExportDataUrl;
-  a.download = `bestbuy_${items[currentIdx].num.replace('#','')}.jpg`;
-  a.click();
-}
-
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-init();
-</script>
-</body>
-</html>
+  revEl.innerText = it.review;
+  revEl.style.fontSize = it.fontSize +
