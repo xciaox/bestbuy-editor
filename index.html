@@ -217,10 +217,20 @@
 
   <main class="w-full max-w-md mx-auto px-3 pt-3 space-y-3">
 
-    <!-- AI Batch Import Panel -->
+     <!-- AI Batch Import Panel -->
     <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-zinc-200 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
-              <p class="text-xs font-bold text-zinc-800 leading-relaxed">
+        <span class="text-xs font-extrabold text-zinc-800">AI一括リサーチ＆タブ追加</span>
+        <button
+          type="button"
+          id="copyPromptBtn"
+          class="px-3 py-1.5 rounded-xl bg-zinc-900 text-white text-[11px] font-bold active:scale-[0.98] transition shrink-0"
+        >
+          プロンプトをコピー
+        </button>
+      </div>
+
+      <p class="text-xs font-bold text-zinc-800 leading-relaxed">
         自分のAIに商品名を渡すだけで、概要を補足してタブを作成・追加できます。
       </p>
 
@@ -232,16 +242,7 @@
         <div>④ タブごとに画像やレビュー文を足して、色やサイズを整えたらJPEGを保存する。</div>
         <div class="text-zinc-500 pt-1">※ すでに入力済みのタブがあるときは後ろに新タブが追加されます（色・サイズ設定も引き継ぎ）。</div>
       </div>
-        
-        <span class="text-xs font-extrabold text-zinc-800">AI一括リサーチ＆タブ追加</span>
-        <button
-          type="button"
-          id="copyPromptBtn"
-          class="px-3 py-1.5 rounded-xl bg-zinc-900 text-white text-[11px] font-bold active:scale-[0.98] transition shrink-0"
-        >
-          プロンプトをコピー
-        </button>
-      </div>
+
       <textarea
         id="aiJsonInput"
         rows="3"
