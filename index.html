@@ -50,7 +50,7 @@
     }
 
     .live-card.mode-fixed {
-      padding: 36px 22px 32px;
+      padding: 32px 20px 28px;
       justify-content: space-between;
     }
 
@@ -137,6 +137,43 @@
       background-color: transparent !important;
     }
 
+    .summary-grid {
+      display: grid;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .summary-tile {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .summary-tile-img-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f4f4f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+
+    .summary-tile-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     #cropCanvas {
       display: block;
       max-width: 100%;
@@ -150,11 +187,30 @@
 <body class="min-h-screen pb-14">
 
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-zinc-200 px-3 py-2.5">
-    <div class="w-full max-w-md mx-auto">
-      <div class="flex items-center justify-between mb-2">
+    <div class="w-full max-w-md mx-auto space-y-2">
+      <div class="flex items-center justify-between">
         <span id="headerBrandBadge" class="text-xs font-extrabold tracking-wider text-zinc-700">2026 BEST BUY</span>
         <span id="modeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">中身に自動フィット</span>
       </div>
+
+      <!-- Mode Toggle -->
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-zinc-100 border border-zinc-200">
+        <button
+          type="button"
+          id="viewModeSingleBtn"
+          class="py-1.5 rounded-lg text-[11px] font-bold transition bg-zinc-900 text-white shadow-sm"
+        >
+          1商品ずつ（個別）
+        </button>
+        <button
+          type="button"
+          id="viewModeGridBtn"
+          class="py-1.5 rounded-lg text-[11px] font-bold transition text-zinc-600"
+        >
+          まとめて一覧（最大9個）
+        </button>
+      </div>
+
       <div id="pageTabBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
     </div>
   </header>
@@ -173,27 +229,12 @@
           プロンプトをコピー
         </button>
       </div>
-
-      <p class="text-xs font-bold text-zinc-800 leading-relaxed">
-        自分のAIに商品名を渡すだけで、概要を補足してタブを作成・追加できます。
-      </p>
-
-      <div class="rounded-xl bg-zinc-50 border border-zinc-200 px-3 py-2.5 text-[11px] text-zinc-600 leading-relaxed space-y-1">
-        <div class="font-bold text-zinc-700 mb-0.5">使い方</div>
-        <div>①「プロンプトをコピー」を押す。</div>
-        <div>② 自分のAIに貼り付けて、調べたい商品名を並べて出力をもらう。</div>
-        <div>③ 結果を下の枠に貼り付けて「タブに追加・反映」を押す。</div>
-        <div>④ タブごとに画像やレビュー文を足して、色やサイズを整えたらJPEGを保存する。</div>
-        <div class="text-zinc-500 pt-1">※ すでに入力済みのタブがあるときは後ろに新タブが追加されます（色・サイズ設定も引き継ぎ）。</div>
-      </div>
-
       <textarea
         id="aiJsonInput"
         rows="3"
-        placeholder="ここにAI出力結果をコピー"
+        placeholder='[{"brand":"...","title":"...","subtitle":"..."}]'
         class="w-full px-3 py-2 rounded-xl border border-zinc-300 bg-zinc-50 text-[11px] font-mono text-zinc-900 focus:bg-white focus:border-zinc-900 focus:outline-none"
       ></textarea>
-
       <div class="flex items-center justify-between gap-2">
         <button
           type="button"
@@ -212,15 +253,14 @@
       </div>
     </section>
 
-    <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-zinc-200 space-y-3">
-
+    <!-- Single Item Controls -->
+    <section id="singleControlsSection" class="bg-white rounded-2xl p-3.5 shadow-sm border border-zinc-200 space-y-3">
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <div class="sm:col-span-2">
           <label for="tabNameInput" class="block text-[11px] font-bold text-zinc-500 mb-1">タブ名</label>
           <input
             type="text"
             id="tabNameInput"
-            value="新規ページ"
             placeholder="新規ページ"
             class="w-full px-3 py-2 rounded-xl border border-zinc-300 bg-zinc-50 text-xs font-bold text-zinc-900 focus:bg-white focus:border-zinc-900 focus:outline-none"
           />
@@ -233,7 +273,6 @@
             value="2026"
             inputmode="numeric"
             maxlength="8"
-            placeholder="2026"
             class="w-full px-3 py-2 rounded-xl border border-zinc-300 bg-zinc-50 text-xs font-extrabold text-zinc-900 focus:bg-white focus:border-zinc-900 focus:outline-none"
           />
         </div>
@@ -265,37 +304,73 @@
           画像クリア
         </button>
       </div>
+    </section>
 
+    <!-- Grid Mode Controls -->
+    <section id="gridControlsSection" class="hidden bg-white rounded-2xl p-3.5 shadow-sm border border-zinc-200 space-y-3">
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label for="gridTitleInput" class="block text-[11px] font-bold text-zinc-500 mb-1">一覧タイトル</label>
+          <input
+            type="text"
+            id="gridTitleInput"
+            value="2026 BEST BUY"
+            class="w-full px-3 py-2 rounded-xl border border-zinc-300 bg-zinc-50 text-xs font-bold text-zinc-900 focus:bg-white focus:border-zinc-900 focus:outline-none"
+          />
+        </div>
+        <div>
+          <label for="gridSubtitleInput" class="block text-[11px] font-bold text-zinc-500 mb-1">サブタイトル</label>
+          <input
+            type="text"
+            id="gridSubtitleInput"
+            value="今年買ってよかったもの"
+            class="w-full px-3 py-2 rounded-xl border border-zinc-300 bg-zinc-50 text-xs font-bold text-zinc-900 focus:bg-white focus:border-zinc-900 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <span class="block text-[11px] font-bold text-zinc-500 mb-1">列数</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-cols="2" class="grid-col-btn py-1.5 rounded-lg border text-xs font-bold">2列</button>
+            <button type="button" data-cols="3" class="grid-col-btn py-1.5 rounded-lg border text-xs font-bold">3列</button>
+          </div>
+        </div>
+        <div>
+          <span class="block text-[11px] font-bold text-zinc-500 mb-1">文字表示</span>
+          <label class="flex items-center gap-2 py-1.5 px-2.5 rounded-lg border border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-700 cursor-pointer">
+            <input type="checkbox" id="gridShowTextCheckbox" checked class="accent-zinc-900" />
+            商品名を表示
+          </label>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-zinc-500">一覧に入れるタブを選択（最大9個）</span>
+          <span id="gridSelectedCount" class="text-[11px] font-bold text-zinc-700">0 / 9</span>
+        </div>
+        <div id="gridItemChecklist" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- Shared Style Controls -->
+    <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-zinc-200 space-y-3">
       <div class="space-y-1.5">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold text-zinc-500">サイズ・縦横比</span>
           <span id="aspectLockStatus" class="text-[10px] font-bold text-zinc-500">タブ個別設定</span>
         </div>
-
         <div class="grid grid-cols-3 gap-1.5">
-          <button
-            type="button"
-            data-preset="auto"
-            class="mode-btn py-2 px-1.5 rounded-xl border text-[11px] font-bold text-center leading-tight transition"
-          >
-            自動フィット<br />
-            <span class="text-[9.5px] font-normal opacity-80">余白なし伸縮</span>
+          <button type="button" data-preset="auto" class="mode-btn py-2 px-1.5 rounded-xl border text-[11px] font-bold text-center leading-tight transition">
+            自動フィット<br /><span class="text-[9.5px] font-normal opacity-80">余白なし伸縮</span>
           </button>
-          <button
-            type="button"
-            data-preset="9:16"
-            class="mode-btn py-2 px-1.5 rounded-xl border text-[11px] font-bold text-center leading-tight transition"
-          >
-            9:16<br />
-            <span class="text-[9.5px] font-normal opacity-80">このタブのみ</span>
+          <button type="button" data-preset="9:16" class="mode-btn py-2 px-1.5 rounded-xl border text-[11px] font-bold text-center leading-tight transition">
+            9:16<br /><span class="text-[9.5px] font-normal opacity-80">このタブのみ</span>
           </button>
-          <button
-            type="button"
-            data-preset="9:16-lock"
-            class="mode-btn py-2 px-1.5 rounded-xl border text-[11px] font-bold text-center leading-tight transition"
-          >
-            9:16で固定<br />
-            <span class="text-[9.5px] font-normal opacity-80">全タブ共通</span>
+          <button type="button" data-preset="9:16-lock" class="mode-btn py-2 px-1.5 rounded-xl border text-[11px] font-bold text-center leading-tight transition">
+            9:16で固定<br /><span class="text-[9.5px] font-normal opacity-80">全タブ共通</span>
           </button>
         </div>
 
@@ -309,43 +384,12 @@
               <button type="button" data-quick-ratio="16:9" class="quick-ratio-btn px-2 py-0.5 rounded bg-white border border-zinc-200 text-[10px] font-bold text-zinc-700">16:9</button>
             </div>
           </div>
-
           <div class="flex items-center gap-1.5">
-            <input
-              type="number"
-              id="customRatioW"
-              min="1"
-              max="100"
-              step="any"
-              value="1"
-              aria-label="横の比率"
-              class="w-14 px-2 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs font-bold text-center text-zinc-900 focus:border-zinc-900 focus:outline-none"
-            />
+            <input type="number" id="customRatioW" min="1" max="100" step="any" value="1" class="w-14 px-2 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs font-bold text-center text-zinc-900 focus:border-zinc-900 focus:outline-none" />
             <span class="text-xs font-extrabold text-zinc-500">:</span>
-            <input
-              type="number"
-              id="customRatioH"
-              min="1"
-              max="100"
-              step="any"
-              value="1"
-              aria-label="縦の比率"
-              class="w-14 px-2 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs font-bold text-center text-zinc-900 focus:border-zinc-900 focus:outline-none"
-            />
-            <button
-              type="button"
-              id="applyCustomSingleBtn"
-              class="flex-1 py-1.5 px-2 rounded-lg border text-[11px] font-bold transition"
-            >
-              自由に決める
-            </button>
-            <button
-              type="button"
-              id="applyCustomLockBtn"
-              class="flex-1 py-1.5 px-2 rounded-lg border text-[11px] font-bold transition"
-            >
-              自由比率で固定
-            </button>
+            <input type="number" id="customRatioH" min="1" max="100" step="any" value="1" class="w-14 px-2 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs font-bold text-center text-zinc-900 focus:border-zinc-900 focus:outline-none" />
+            <button type="button" id="applyCustomSingleBtn" class="flex-1 py-1.5 px-2 rounded-lg border text-[11px] font-bold transition">自由に決める</button>
+            <button type="button" id="applyCustomLockBtn" class="flex-1 py-1.5 px-2 rounded-lg border text-[11px] font-bold transition">自由比率で固定</button>
           </div>
         </div>
       </div>
@@ -366,1513 +410,642 @@
         <div id="textColorSwatches" class="flex items-center justify-between gap-1"></div>
       </div>
 
-      <div class="flex items-center justify-between gap-2 pt-0.5">
-        <div class="flex items-center gap-2 flex-1 min-w-0">
-          <span class="text-[11px] font-bold text-zinc-500 shrink-0">本文サイズ</span>
-          <input
-            type="range"
-            id="fontSizeSlider"
-            min="12.5"
-            max="18"
-            step="0.5"
-            value="14.5"
-            class="w-full accent-zinc-900"
-          />
-          <span id="fontSizeLabel" class="text-[11px] font-mono font-bold text-zinc-700 w-10 text-right shrink-0">14.5px</span>
-        </div>
-        <button
-          type="button"
-          id="resetCurrentPageBtn"
-          class="px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-zinc-50 text-zinc-700 text-[11px] font-bold active:scale-95 transition shrink-0"
-        >
-          空にする
-        </button>
+      <div id="fontSizeControlWrap" class="flex items-center justify-between gap-2 pt-0.5">
+        <span class="text-[11px] font-bold text-zinc-500 shrink-0">本文サイズ</span>
+        <input type="range" id="fontSizeSlider" min="12.5" max="18" step="0.5" value="14.5" class="flex-1 accent-zinc-900" />
+        <span id="fontSizeValue" class="text-[11px] font-mono text-zinc-600 w-10 text-right">14.5px</span>
       </div>
     </section>
 
-    <section class="space-y-1.5">
-      <div class="flex items-center justify-between px-1">
-        <span class="text-[11px] font-bold text-zinc-500">▼ プレビュー（タップして直接入力・編集）</span>
-        <span id="exportSizeBadge" class="text-[11px] font-mono font-bold text-zinc-500">1080 × -- px</span>
-      </div>
-
-      <article id="liveCard" class="live-card mode-auto" style="background-color: #E0F2FE; color: #18181b;">
-        <header class="border-b-[1.5px] border-current pb-2.5">
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <div class="text-[11.5px] font-extrabold tracking-[0.14em] flex items-center gap-1">
-              <span id="cardYearKicker" contenteditable="true" data-placeholder="2026" class="editable-field px-0.5">2026</span>
-              <span>BEST BUY</span>
-            </div>
-            <span
-              id="cardNumberTag"
-              contenteditable="true"
-              data-placeholder="#01"
-              class="editable-field text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border-[1.5px] border-current"
-            >#01</span>
+    <!-- Live Preview Area -->
+    <section class="pt-1">
+      <div id="liveCard" class="live-card mode-auto">
+        <!-- Single Mode Content -->
+        <div id="singlePreviewInner" class="live-stack">
+          <div class="flex items-center justify-between px-1">
+            <span id="previewYearBadge" class="text-[11px] font-extrabold tracking-widest">2026 BEST BUY</span>
+            <span id="previewBrandBadge" class="text-[11px] font-bold editable-field" contenteditable="true" data-placeholder="BRAND"></span>
           </div>
 
-          <div
-            id="cardBrand"
-            contenteditable="true"
-            data-placeholder="ブランド名を入力"
-            class="editable-field text-xs font-bold mb-0.5 min-h-[18px]"
-            style="color: #64748B;"
-          ></div>
-
-          <h1
-            id="cardTitle"
-            contenteditable="true"
-            data-placeholder="商品名・タイトルを入力"
-            class="editable-field text-lg font-extrabold leading-snug tracking-tight whitespace-pre-wrap min-h-[28px]"
-          ></h1>
-
-          <div
-            id="cardSubtitle"
-            contenteditable="true"
-            data-placeholder="サブタイトル（カラー・型番・ポイントなど）"
-            class="editable-field text-[11px] font-medium mt-1 min-h-[16px]"
-            style="color: #64748B;"
-          ></div>
-        </header>
-
-        <div class="live-stack">
-          <div id="liveImageCard" class="live-image-card" title="タップして画像を貼る">
-            <div id="liveImagePlaceholder" class="w-full py-6 px-3 text-center text-zinc-500 border-2 border-dashed border-zinc-300 rounded-xl">
-              <div class="text-sm font-bold text-zinc-700 mb-1">＋ 商品画像を貼り付け</div>
-              <div class="text-xs">タップまたは「画像を貼る」から選択</div>
-            </div>
-            <div id="liveImageWrapper" class="hidden w-full flex items-center justify-center">
-              <img id="livePreviewImg" alt="商品画像プレビュー" />
+          <div id="liveImageCard" class="live-image-card">
+            <img id="liveImage" src="" alt="" class="hidden" />
+            <div id="liveImagePlaceholder" class="py-10 text-center text-xs font-bold text-zinc-400">
+              タップして画像を追加
             </div>
           </div>
 
-          <div class="live-text-card">
-            <p
-              id="cardReview"
-              contenteditable="true"
-              data-placeholder="ここにレビュー・感想を入力してください。文字量に合わせて白い枠が自動で伸縮します。"
-              class="editable-field review-text-field"
-              style="font-size: 14.5px; color: #18181B;"
-            ></p>
+          <div class="live-text-card space-y-2">
+            <div>
+              <div id="previewTitle" class="text-lg font-extrabold leading-snug editable-field" contenteditable="true" data-placeholder="商品名を入力"></div>
+              <div id="previewSubtitle" class="text-xs font-bold mt-0.5 editable-field" contenteditable="true" data-placeholder="キャッチコピー / 価格など"></div>
+            </div>
+            <div id="previewReview" class="review-text-field editable-field" contenteditable="true" data-placeholder="ここにレビュー文を入力..."></div>
           </div>
         </div>
 
-        <footer class="flex items-center justify-between gap-2 text-[11px] font-bold pt-1" style="color: #64748B;">
-          <div class="flex items-center">
-            <span id="cardYearFooter" contenteditable="true" data-placeholder="2026" class="editable-field px-0.5">2026</span>
-            <span>年買って良かったもの</span>
+        <!-- Grid Mode Content -->
+        <div id="gridPreviewInner" class="hidden live-stack">
+          <div class="text-center px-1 pb-1">
+            <div id="gridPreviewTitle" class="text-lg font-extrabold tracking-wider">2026 BEST BUY</div>
+            <div id="gridPreviewSubtitle" class="text-xs font-bold mt-0.5">今年買ってよかったもの</div>
           </div>
-          <span
-            id="cardFooterRight"
-            contenteditable="true"
-            data-placeholder="BEST BUY"
-            class="editable-field px-0.5"
-          ></span>
-        </footer>
-      </article>
+          <div id="gridPreviewContainer" class="summary-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));"></div>
+        </div>
+      </div>
     </section>
 
-    <section class="bg-white rounded-2xl p-4 shadow-sm border border-zinc-200 space-y-3">
+    <!-- Save Button -->
+    <section class="pt-1 pb-6">
       <button
         type="button"
-        id="exportJpegBtn"
-        class="w-full py-3.5 px-4 rounded-xl bg-zinc-900 text-white text-sm font-extrabold shadow-sm active:scale-[0.98] transition"
+        id="saveJpegBtn"
+        class="w-full py-3.5 px-4 rounded-2xl bg-zinc-900 text-white text-sm font-extrabold shadow-md active:scale-[0.98] transition"
       >
-        JPEGを保存
+        JPEG画像を保存する
       </button>
-
-      <div
-        id="toastBox"
-        class="hidden text-center text-xs font-bold py-2 px-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200"
-      ></div>
-
-      <div class="pt-2 border-t border-zinc-100 flex flex-col items-center">
-        <p class="text-[11px] font-bold text-zinc-500 mb-2 text-center">
-          ▼ 1080px JPEGプレビュー（スマホは長押し →「写真に保存」でも保存可能）
-        </p>
-        <img
-          id="finalJpegImg"
-          alt="書き出しJPEGプレビュー"
-          class="w-full max-w-[240px] h-auto block rounded-xl border border-zinc-200 bg-zinc-100 shadow-sm"
-        />
-      </div>
     </section>
-
   </main>
 
-  <div id="cropModal" class="fixed inset-0 z-50 hidden bg-black/90 flex-col justify-between p-4 text-white">
-    <div class="w-full max-w-md mx-auto flex items-center justify-between">
-      <h2 class="text-sm font-bold">画像の切り取り・調整</h2>
-      <button type="button" id="cropResetBtn" class="px-3 py-1.5 rounded-lg bg-white/15 text-xs font-bold">
-        リセット
-      </button>
-    </div>
-
-    <div class="w-full max-w-md mx-auto flex flex-col items-center justify-center my-auto">
-      <canvas id="cropCanvas"></canvas>
-      <p class="text-[11px] text-zinc-300 mt-2 text-center">
-        白枠内ドラッグで移動 / 四隅ドラッグでサイズ変更
-      </p>
-    </div>
-
-    <div class="w-full max-w-md mx-auto space-y-3">
-      <div class="flex items-center justify-center gap-1.5 flex-wrap">
-        <button type="button" data-aspect="free" class="aspect-btn px-3 py-1.5 rounded-lg bg-white text-zinc-900 text-xs font-bold">自由</button>
-        <button type="button" data-aspect="1" class="aspect-btn px-3 py-1.5 rounded-lg bg-white/15 text-white text-xs font-bold">1:1</button>
-        <button type="button" data-aspect="1.3333" class="aspect-btn px-3 py-1.5 rounded-lg bg-white/15 text-white text-xs font-bold">4:3</button>
-        <button type="button" data-aspect="0.75" class="aspect-btn px-3 py-1.5 rounded-lg bg-white/15 text-white text-xs font-bold">3:4</button>
+  <!-- Crop Modal -->
+  <div id="cropModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-4 w-full max-w-sm space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-extrabold text-zinc-900">画像の切り取り・ズーム</span>
+        <button type="button" id="closeCropBtn" class="text-xs font-bold text-zinc-500 px-2 py-1">閉じる</button>
       </div>
-
-      <div class="flex items-center gap-3 px-1">
-        <span class="text-xs font-bold text-zinc-300 shrink-0">ズーム</span>
-        <input type="range" id="cropZoomSlider" min="1" max="3" step="0.05" value="1" class="w-full accent-white" />
-        <span id="cropZoomLabel" class="text-xs font-mono text-zinc-300 w-10 text-right">1.0x</span>
+      <div class="flex items-center justify-center bg-zinc-900 rounded-xl overflow-hidden">
+        <canvas id="cropCanvas" width="320" height="320"></canvas>
       </div>
-
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button type="button" id="cropCancelBtn" class="py-3 rounded-xl bg-white/15 text-white text-xs font-bold">
-          キャンセル
-        </button>
-        <button type="button" id="cropConfirmBtn" class="py-3 rounded-xl bg-white text-zinc-900 text-xs font-extrabold">
-          この範囲で確定
-        </button>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-bold text-zinc-500 shrink-0">ズーム</span>
+        <input type="range" id="cropZoomSlider" min="1" max="3" step="0.05" value="1" class="flex-1 accent-zinc-900" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="resetCropBtn" class="py-2.5 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-bold">リセット</button>
+        <button type="button" id="applyCropBtn" class="py-2.5 rounded-xl bg-zinc-900 text-white text-xs font-bold">切り取りを適用</button>
       </div>
     </div>
   </div>
 
   <script>
-    const BATCH_RESEARCH_PROMPT = `次の商品名を検索して調べ、JSONだけを出力してください。余計な説明や前置きは不要です。
+    const BG_SWATCHES = ['#E0F2FE', '#FCE7F3', '#FEF3C7', '#DCFCE7', '#EDE9FE', '#F4F4F5', '#18181B', '#FFFFFF'];
+    const TEXT_SWATCHES = ['#18181B', '#0F172A', '#3F3F46', '#1E3A8A', '#831843', '#14532D', '#FFFFFF'];
 
-形式:
-{ "brand": "ブランド名", "title": "商品名", "subtitle": "価格・容量・特徴" }, { "brand": "ブランド名", "title": "商品名", "subtitle": "価格・容量・特徴" }
+    const AI_PROMPT_TEXT = `以下の商品について調べ、次のJSON配列のみをコードブロックで出力してください。
+各要素のキーは "brand", "title", "subtitle" の3つにしてください。
+・brand: ブランド名・メーカー名
+・title: 商品名（簡潔に）
+・subtitle: 特徴が伝わる短いキャッチコピー（20文字前後）
 
-商品名一覧:
-【ここに商品名を1行ずつ入力】`;
+【調べたい商品名】
+1. 
+2. 
+3. `;
 
-    const PRESET_COLORS = [
-      "#E0F2FE",
-      "#DCFCE7",
-      "#FEF3C7",
-      "#FCE7F3",
-      "#EDE9FE",
-      "#F5F5F4",
-      "#E7E5E4",
-      "#27272A",
-      "#FFFFFF"
-    ];
-
-    const TEXT_PRESET_COLORS = [
-      "#18181B",
-      "#334155",
-      "#0F766E",
-      "#1E3A8A",
-      "#831843",
-      "#78350F",
-      "#4C1D95",
-      "#FFFFFF"
-    ];
-
-    let currentYear = "2026";
-    // null: not globally locked, or { kind: "9:16" | "custom", ratioW: number, ratioH: number }
-    let globalAspectLock = null;
-
-    function formatPageNumber(idx) {
-      return `#${String(idx + 1).padStart(2, "0")}`;
-    }
-
-    function createNewPage(idx = 0) {
-      const base = {
-        tabName: "新規ページ",
-        customTabName: false,
-        tag: formatPageNumber(idx),
-        customTag: false,
-        brand: "",
-        title: "",
-        subtitle: "",
-        review: "",
-        footerRight: "",
-        bgColor: "#E0F2FE",
-        textColor: "#18181B",
-        mode: "auto",
-        ratioW: 9,
-        ratioH: 16,
+    function createEmptyPage(name = '新規ページ') {
+      return {
+        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        tabName: name,
+        year: '2026',
+        brand: '',
+        title: '',
+        subtitle: '',
+        review: '',
+        imageDataUrl: '',
+        bgColor: '#E0F2FE',
+        textColor: '#18181B',
         fontSize: 14.5,
-        img: null,
-        origImg: null,
-        imgUrl: ""
-      };
-      if (globalAspectLock) {
-        base.mode = globalAspectLock.kind;
-        base.ratioW = globalAspectLock.ratioW;
-        base.ratioH = globalAspectLock.ratioH;
-      }
-      return base;
-    }
-
-    function syncPageNumbers() {
-      pages.forEach((page, idx) => {
-        if (!page.customTag) {
-          page.tag = formatPageNumber(idx);
-        }
-      });
-    }
-
-    function isPageBlank(page) {
-      return (
-        !(page.brand && page.brand.trim()) &&
-        !(page.title && page.title.trim()) &&
-        !(page.subtitle && page.subtitle.trim()) &&
-        !(page.review && page.review.trim()) &&
-        !page.img
-      );
-    }
-
-    const pages = [createNewPage(0)];
-    let activePageIndex = 0;
-    let renderTimer = null;
-    let latestJpegBlob = null;
-    let latestJpegUrl = "";
-
-    const headerBrandBadge = document.getElementById("headerBrandBadge");
-    const modeBadge = document.getElementById("modeBadge");
-    const pageTabBar = document.getElementById("pageTabBar");
-    const tabNameInput = document.getElementById("tabNameInput");
-    const yearInput = document.getElementById("yearInput");
-
-    const copyPromptBtn = document.getElementById("copyPromptBtn");
-    const aiJsonInput = document.getElementById("aiJsonInput");
-    const clearAiJsonBtn = document.getElementById("clearAiJsonBtn");
-    const applyAiJsonBtn = document.getElementById("applyAiJsonBtn");
-
-    const imageFileInput = document.getElementById("imageFileInput");
-    const uploadImageBtn = document.getElementById("uploadImageBtn");
-    const openCropBtn = document.getElementById("openCropBtn");
-    const clearImageBtn = document.getElementById("clearImageBtn");
-
-    const aspectLockStatus = document.getElementById("aspectLockStatus");
-    const modeBtns = document.querySelectorAll(".mode-btn");
-    const quickRatioBtns = document.querySelectorAll(".quick-ratio-btn");
-    const customRatioWInput = document.getElementById("customRatioW");
-    const customRatioHInput = document.getElementById("customRatioH");
-    const applyCustomSingleBtn = document.getElementById("applyCustomSingleBtn");
-    const applyCustomLockBtn = document.getElementById("applyCustomLockBtn");
-
-    const colorSwatches = document.getElementById("colorSwatches");
-    const colorHexLabel = document.getElementById("colorHexLabel");
-    const textColorSwatches = document.getElementById("textColorSwatches");
-    const textColorHexLabel = document.getElementById("textColorHexLabel");
-    const fontSizeSlider = document.getElementById("fontSizeSlider");
-    const fontSizeLabel = document.getElementById("fontSizeLabel");
-    const resetCurrentPageBtn = document.getElementById("resetCurrentPageBtn");
-
-    const exportSizeBadge = document.getElementById("exportSizeBadge");
-    const liveCard = document.getElementById("liveCard");
-    const cardYearKicker = document.getElementById("cardYearKicker");
-    const cardNumberTag = document.getElementById("cardNumberTag");
-    const cardBrand = document.getElementById("cardBrand");
-    const cardTitle = document.getElementById("cardTitle");
-    const cardSubtitle = document.getElementById("cardSubtitle");
-    const liveImageCard = document.getElementById("liveImageCard");
-    const liveImagePlaceholder = document.getElementById("liveImagePlaceholder");
-    const liveImageWrapper = document.getElementById("liveImageWrapper");
-    const livePreviewImg = document.getElementById("livePreviewImg");
-    const cardReview = document.getElementById("cardReview");
-    const cardYearFooter = document.getElementById("cardYearFooter");
-    const cardFooterRight = document.getElementById("cardFooterRight");
-
-    const exportJpegBtn = document.getElementById("exportJpegBtn");
-    const finalJpegImg = document.getElementById("finalJpegImg");
-    const toastBox = document.getElementById("toastBox");
-
-    function parseHexRgb(hex) {
-      const clean = (hex || "#18181B").replace("#", "").trim();
-      if (clean.length === 3) {
-        return {
-          r: parseInt(clean[0] + clean[0], 16),
-          g: parseInt(clean[1] + clean[1], 16),
-          b: parseInt(clean[2] + clean[2], 16)
-        };
-      }
-      if (clean.length !== 6) return { r: 24, g: 24, b: 27 };
-      return {
-        r: parseInt(clean.substring(0, 2), 16),
-        g: parseInt(clean.substring(2, 4), 16),
-        b: parseInt(clean.substring(4, 6), 16)
+        aspectMode: 'auto', // 'auto' | '9:16' | 'custom'
+        customW: 1,
+        customH: 1,
       };
     }
 
-    function rgbToHex(r, g, b) {
-      const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
-      return (
-        "#" +
-        [clamp(r), clamp(g), clamp(b)]
-          .map((n) => n.toString(16).padStart(2, "0"))
-          .join("")
-          .toUpperCase()
-      );
+    const state = {
+      viewMode: 'single', // 'single' | 'grid'
+      pages: [createEmptyPage('商品 1')],
+      activeIndex: 0,
+      aspectLock: null, // null | { mode: '9:16'|'custom', w, h }
+      gridTitle: '2026 BEST BUY',
+      gridSubtitle: '今年買ってよかったもの',
+      gridCols: 3,
+      gridShowText: true,
+      gridSelectedIds: [],
+    };
+    state.gridSelectedIds = [state.pages[0].id];
+
+    const el = {
+      headerBrandBadge: document.getElementById('headerBrandBadge'),
+      modeBadge: document.getElementById('modeBadge'),
+      viewModeSingleBtn: document.getElementById('viewModeSingleBtn'),
+      viewModeGridBtn: document.getElementById('viewModeGridBtn'),
+      pageTabBar: document.getElementById('pageTabBar'),
+      copyPromptBtn: document.getElementById('copyPromptBtn'),
+      aiJsonInput: document.getElementById('aiJsonInput'),
+      clearAiJsonBtn: document.getElementById('clearAiJsonBtn'),
+      applyAiJsonBtn: document.getElementById('applyAiJsonBtn'),
+      singleControlsSection: document.getElementById('singleControlsSection'),
+      gridControlsSection: document.getElementById('gridControlsSection'),
+      tabNameInput: document.getElementById('tabNameInput'),
+      yearInput: document.getElementById('yearInput'),
+      imageFileInput: document.getElementById('imageFileInput'),
+      uploadImageBtn: document.getElementById('uploadImageBtn'),
+      openCropBtn: document.getElementById('openCropBtn'),
+      clearImageBtn: document.getElementById('clearImageBtn'),
+      gridTitleInput: document.getElementById('gridTitleInput'),
+      gridSubtitleInput: document.getElementById('gridSubtitleInput'),
+      gridShowTextCheckbox: document.getElementById('gridShowTextCheckbox'),
+      gridSelectedCount: document.getElementById('gridSelectedCount'),
+      gridItemChecklist: document.getElementById('gridItemChecklist'),
+      aspectLockStatus: document.getElementById('aspectLockStatus'),
+      customRatioW: document.getElementById('customRatioW'),
+      customRatioH: document.getElementById('customRatioH'),
+      applyCustomSingleBtn: document.getElementById('applyCustomSingleBtn'),
+      applyCustomLockBtn: document.getElementById('applyCustomLockBtn'),
+      colorHexLabel: document.getElementById('colorHexLabel'),
+      colorSwatches: document.getElementById('colorSwatches'),
+      textColorHexLabel: document.getElementById('textColorHexLabel'),
+      textColorSwatches: document.getElementById('textColorSwatches'),
+      fontSizeControlWrap: document.getElementById('fontSizeControlWrap'),
+      fontSizeSlider: document.getElementById('fontSizeSlider'),
+      fontSizeValue: document.getElementById('fontSizeValue'),
+      liveCard: document.getElementById('liveCard'),
+      singlePreviewInner: document.getElementById('singlePreviewInner'),
+      gridPreviewInner: document.getElementById('gridPreviewInner'),
+      previewYearBadge: document.getElementById('previewYearBadge'),
+      previewBrandBadge: document.getElementById('previewBrandBadge'),
+      liveImageCard: document.getElementById('liveImageCard'),
+      liveImage: document.getElementById('liveImage'),
+      liveImagePlaceholder: document.getElementById('liveImagePlaceholder'),
+      previewTitle: document.getElementById('previewTitle'),
+      previewSubtitle: document.getElementById('previewSubtitle'),
+      previewReview: document.getElementById('previewReview'),
+      gridPreviewTitle: document.getElementById('gridPreviewTitle'),
+      gridPreviewSubtitle: document.getElementById('gridPreviewSubtitle'),
+      gridPreviewContainer: document.getElementById('gridPreviewContainer'),
+      saveJpegBtn: document.getElementById('saveJpegBtn'),
+      cropModal: document.getElementById('cropModal'),
+      cropCanvas: document.getElementById('cropCanvas'),
+      cropZoomSlider: document.getElementById('cropZoomSlider'),
+      closeCropBtn: document.getElementById('closeCropBtn'),
+      resetCropBtn: document.getElementById('resetCropBtn'),
+      applyCropBtn: document.getElementById('applyCropBtn'),
+    };
+
+    function getActivePage() {
+      return state.pages[state.activeIndex];
     }
 
-    function mixRgb(c1, c2, t) {
-      return {
-        r: c1.r + (c2.r - c1.r) * t,
-        g: c1.g + (c2.g - c1.g) * t,
-        b: c1.b + (c2.b - c1.b) * t
-      };
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
-    function getLuminance(rgb) {
-      return (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+    function getEffectiveAspect(page) {
+      if (state.aspectLock) {
+        return { mode: state.aspectLock.mode, w: state.aspectLock.w, h: state.aspectLock.h, locked: true };
+      }
+      if (page.aspectMode === '9:16') return { mode: '9:16', w: 9, h: 16, locked: false };
+      if (page.aspectMode === 'custom') return { mode: 'custom', w: page.customW, h: page.customH, locked: false };
+      return { mode: 'auto', w: 0, h: 0, locked: false };
     }
 
-    function buildColorPair(baseHex, bgHex) {
-      const baseRgb = parseHexRgb(baseHex);
-      const bgRgb = parseHexRgb(bgHex);
-      const baseLum = getLuminance(baseRgb);
-      const bgLum = getLuminance(bgRgb);
-
-      let strongHex;
-      let lightHex;
-
-      if (baseLum > 0.72) {
-        lightHex = rgbToHex(baseRgb.r, baseRgb.g, baseRgb.b);
-        const darker = mixRgb(baseRgb, { r: 24, g: 24, b: 27 }, 0.78);
-        strongHex = rgbToHex(darker.r, darker.g, darker.b);
-      } else {
-        strongHex = rgbToHex(baseRgb.r, baseRgb.g, baseRgb.b);
-        const targetLight = bgLum < 0.45 ? { r: 244, g: 244, b: 245 } : { r: 255, g: 255, b: 255 };
-        const lighter = mixRgb(baseRgb, targetLight, 0.30);
-        lightHex = rgbToHex(lighter.r, lighter.g, lighter.b);
-      }
-
-      return { strongHex, lightHex };
-    }
-
-    function showToast(message) {
-      toastBox.textContent = message;
-      toastBox.classList.remove("hidden");
-      clearTimeout(window._toastTimeout);
-      window._toastTimeout = setTimeout(() => {
-        toastBox.classList.add("hidden");
-      }, 3200);
-    }
-
-    // ==========================================
-    // Plain-Text Enforcement for Review Field
-    // ==========================================
-    function sanitizeReviewElement(page) {
-      const targetFontSize = `${parseFloat(page.fontSize) || 14.5}px`;
-      const { strongHex } = buildColorPair(page.textColor, page.bgColor);
-
-      cardReview.querySelectorAll("*").forEach((child) => {
-        child.removeAttribute("style");
-        child.removeAttribute("class");
-        child.removeAttribute("color");
-        child.removeAttribute("size");
-      });
-
-      cardReview.style.fontSize = targetFontSize;
-      cardReview.style.color = strongHex;
-    }
-
-    function insertPlainTextAtCursor(text) {
-      const normalized = (text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-      const sel = window.getSelection();
-      if (!sel || !sel.rangeCount) {
-        cardReview.textContent = (cardReview.innerText || "") + normalized;
-        return;
-      }
-
-      const range = sel.getRangeAt(0);
-      if (!cardReview.contains(range.commonAncestorContainer)) {
-        cardReview.textContent = (cardReview.innerText || "") + normalized;
-        return;
-      }
-
-      range.deleteContents();
-
-      const frag = document.createDocumentFragment();
-      const parts = normalized.split("\n");
-      parts.forEach((part, idx) => {
-        if (part) {
-          frag.appendChild(document.createTextNode(part));
-        }
-        if (idx < parts.length - 1) {
-          frag.appendChild(document.createElement("br"));
-        }
-      });
-
-      const lastNode = frag.lastChild;
-      range.insertNode(frag);
-
-      if (lastNode) {
-        const nextRange = document.createRange();
-        nextRange.setStartAfter(lastNode);
-        nextRange.collapse(true);
-        sel.removeAllRanges();
-        sel.addRange(nextRange);
-      }
-    }
-
-    cardReview.addEventListener("paste", (e) => {
-      e.preventDefault();
-      const plain =
-        (e.clipboardData && e.clipboardData.getData("text/plain")) ||
-        (window.clipboardData && window.clipboardData.getData("Text")) ||
-        "";
-      insertPlainTextAtCursor(plain);
-      const page = pages[activePageIndex];
-      if (page) {
-        sanitizeReviewElement(page);
-        page.review = cardReview.innerText;
-      }
-      scheduleRender();
-    });
-
-    // ==========================================
-    // AI Prompt Copy & Batch JSON Parser
-    // ==========================================
-    async function copyTextToClipboard(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        try {
-          await navigator.clipboard.writeText(text);
-          return true;
-        } catch (err) {
-          // Fallback below
-        }
-      }
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      let ok = false;
-      try {
-        ok = document.execCommand("copy");
-      } catch (err) {
-        ok = false;
-      }
-      document.body.removeChild(ta);
-      return ok;
-    }
-
-    copyPromptBtn.addEventListener("click", async () => {
-      const ok = await copyTextToClipboard(BATCH_RESEARCH_PROMPT);
-      showToast(ok ? "一括リサーチ用プロンプトをコピーしました" : "コピーできませんでした");
-    });
-
-    clearAiJsonBtn.addEventListener("click", () => {
-      aiJsonInput.value = "";
-    });
-
-    function parseAiItems(rawText) {
-      const cleaned = (rawText || "")
-        .replace(/```json\s*/gi, "")
-        .replace(/```\s*/g, "")
-        .trim();
-      if (!cleaned) return [];
-
-      try {
-        const direct = JSON.parse(cleaned);
-        if (Array.isArray(direct)) return direct.filter((v) => v && typeof v === "object");
-        if (direct && typeof direct === "object") return [direct];
-      } catch (err) {
-        // Fallback for comma-separated objects like `{...}, {...}`
-      }
-
-      const objects = [];
-      let depth = 0;
-      let start = -1;
-      let inString = false;
-      let escaped = false;
-
-      for (let i = 0; i < cleaned.length; i++) {
-        const ch = cleaned[i];
-        if (escaped) {
-          escaped = false;
-          continue;
-        }
-        if (ch === "\\") {
-          escaped = true;
-          continue;
-        }
-        if (ch === '"') {
-          inString = !inString;
-          continue;
-        }
-        if (inString) continue;
-
-        if (ch === "{") {
-          if (depth === 0) start = i;
-          depth++;
-        } else if (ch === "}") {
-          depth--;
-          if (depth === 0 && start !== -1) {
-            const chunk = cleaned.slice(start, i + 1);
-            try {
-              const parsedObj = JSON.parse(chunk);
-              if (parsedObj && typeof parsedObj === "object" && !Array.isArray(parsedObj)) {
-                objects.push(parsedObj);
-              }
-            } catch (e) {
-              // Skip malformed block
-            }
-            start = -1;
-          }
-        }
-      }
-
-      return objects;
-    }
-
-    applyAiJsonBtn.addEventListener("click", () => {
-      const items = parseAiItems(aiJsonInput.value);
-      if (!items.length) {
-        showToast("JSONを読み取れませんでした。形式を確認してください");
-        return;
-      }
-
-      syncDomToPage();
-
-      const startIndex =
-        pages.length === 1 && isPageBlank(pages[0])
-          ? 0
-          : pages.length;
-
-      const templateStyle = {
-        bgColor: pages[activePageIndex].bgColor,
-        textColor: pages[activePageIndex].textColor,
-        mode: globalAspectLock ? globalAspectLock.kind : pages[activePageIndex].mode,
-        ratioW: globalAspectLock ? globalAspectLock.ratioW : pages[activePageIndex].ratioW,
-        ratioH: globalAspectLock ? globalAspectLock.ratioH : pages[activePageIndex].ratioH,
-        fontSize: pages[activePageIndex].fontSize
-      };
-
-      items.forEach((item, offset) => {
-        const targetIdx = startIndex + offset;
-        let page = pages[targetIdx];
-        if (!page) {
-          page = createNewPage(targetIdx);
-          page.bgColor = templateStyle.bgColor;
-          page.textColor = templateStyle.textColor;
-          page.mode = templateStyle.mode;
-          page.ratioW = templateStyle.ratioW;
-          page.ratioH = templateStyle.ratioH;
-          page.fontSize = templateStyle.fontSize;
-          pages.push(page);
-        }
-
-        const brand = typeof item.brand === "string" ? item.brand.trim() : "";
-        const title = typeof item.title === "string" ? item.title.trim() : "";
-        const subtitle = typeof item.subtitle === "string" ? item.subtitle.trim() : "";
-
-        if (brand) page.brand = brand;
-        if (title) page.title = title;
-        if (subtitle) page.subtitle = subtitle;
-
-        if (!page.customTabName) {
-          page.tabName = (title || brand || "新規ページ").split("\n")[0].slice(0, 12);
-        }
-      });
-
-      loadPage(startIndex);
-      showToast(
-        startIndex === 0
-          ? `${items.length}件をタブに反映しました`
-          : `${items.length}件を新しいタブとして追加しました`
-      );
-    });
-
-    function setYearValue(val, source) {
-      const cleaned = (val || "").replace(/\s+/g, "").slice(0, 8);
-      currentYear = cleaned;
-      headerBrandBadge.textContent = `${cleaned || "----"} BEST BUY`;
-
-      if (source !== yearInput && yearInput.value !== cleaned) {
-        yearInput.value = cleaned;
-      }
-      if (source !== cardYearKicker && cardYearKicker.innerText !== cleaned) {
-        cardYearKicker.innerText = cleaned;
-      }
-      if (source !== cardYearFooter && cardYearFooter.innerText !== cleaned) {
-        cardYearFooter.innerText = cleaned;
-      }
-      scheduleRender();
-    }
-
-    yearInput.addEventListener("input", (e) => setYearValue(e.target.value, yearInput));
-    cardYearKicker.addEventListener("input", (e) => setYearValue(e.target.innerText, cardYearKicker));
-    cardYearFooter.addEventListener("input", (e) => setYearValue(e.target.innerText, cardYearFooter));
-
-    function deletePageAt(idx) {
-      if (idx < 0 || idx >= pages.length) return;
-      if (pages.length === 1) {
-        const blank = createNewPage(0);
-        blank.bgColor = pages[0].bgColor;
-        blank.textColor = pages[0].textColor;
-        blank.mode = pages[0].mode;
-        blank.ratioW = pages[0].ratioW;
-        blank.ratioH = pages[0].ratioH;
-        blank.fontSize = pages[0].fontSize;
-        pages[0] = blank;
-        loadPage(0);
-        showToast("最後のタブを空にしました");
-        return;
-      }
-
-      pages.splice(idx, 1);
-      const nextActive = idx >= pages.length ? pages.length - 1 : idx;
-      loadPage(nextActive);
-      showToast("タブを削除しました");
-    }
-
-    function renderPageTabs() {
-      syncPageNumbers();
-      pageTabBar.innerHTML = "";
-      pages.forEach((page, idx) => {
-        const isActive = idx === activePageIndex;
-        const numText = formatPageNumber(idx);
-        const nameText = page.tabName || "新規ページ";
-
-        const pill = document.createElement("div");
-        pill.className = `shrink-0 rounded-full text-xs font-bold border transition flex items-center gap-1 ${
-          isActive
-            ? "bg-zinc-900 text-white border-zinc-900 pl-3 pr-1.5 py-1 shadow-sm"
-            : "bg-zinc-100 text-zinc-700 border-zinc-200 hover:bg-zinc-200/70 pl-3 pr-1.5 py-1"
-        }`;
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "flex items-center gap-1.5 py-0.5";
-
-        const dot = document.createElement("span");
-        dot.className = "w-2.5 h-2.5 rounded-full border border-black/20 shrink-0";
-        dot.style.backgroundColor = page.bgColor;
-
-        const numSpan = document.createElement("span");
-        numSpan.className = "font-mono text-[11px] opacity-80";
-        numSpan.textContent = numText;
-
-        const label = document.createElement("span");
-        label.textContent = nameText;
-
-        btn.appendChild(dot);
-        btn.appendChild(numSpan);
-        btn.appendChild(label);
-
-        btn.addEventListener("click", () => {
-          if (idx === activePageIndex) return;
-          syncDomToPage();
-          loadPage(idx);
+    function renderSwatches() {
+      const page = getActivePage();
+      el.colorSwatches.innerHTML = '';
+      BG_SWATCHES.forEach(color => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-7 h-7 rounded-full border-2 transition ' + (page.bgColor === color ? 'border-zinc-900 scale-110' : 'border-zinc-200');
+        btn.style.backgroundColor = color;
+        btn.addEventListener('click', () => {
+          page.bgColor = color;
+          renderAll();
         });
+        el.colorSwatches.appendChild(btn);
+      });
 
-        btn.addEventListener("dblclick", (e) => {
-          e.stopPropagation();
-          if (idx !== activePageIndex) {
-            syncDomToPage();
-            loadPage(idx);
-          }
-          tabNameInput.focus();
-          tabNameInput.select();
+      el.textColorSwatches.innerHTML = '';
+      TEXT_SWATCHES.forEach(color => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-7 h-7 rounded-full border-2 transition ' + (page.textColor === color ? 'border-zinc-900 scale-110' : 'border-zinc-200');
+        btn.style.backgroundColor = color;
+        btn.addEventListener('click', () => {
+          page.textColor = color;
+          renderAll();
         });
+        el.textColorSwatches.appendChild(btn);
+      });
+    }
 
-        pill.appendChild(btn);
+    function renderTabs() {
+      el.pageTabBar.innerHTML = '';
+      state.pages.forEach((p, idx) => {
+        const wrap = document.createElement('div');
+        const active = idx === state.activeIndex;
+        wrap.className = 'inline-flex items-center rounded-full shrink-0 border text-[11px] font-bold transition ' +
+          (active ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-zinc-100 text-zinc-700 border-zinc-200');
 
-        if (isActive) {
-          const editBtn = document.createElement("button");
-          editBtn.type = "button";
-          editBtn.title = "タブ名を変更";
-          editBtn.setAttribute("aria-label", "タブ名を変更");
-          editBtn.className = "w-5 h-5 rounded-full bg-white/15 hover:bg-white/25 text-[10px] flex items-center justify-center";
-          editBtn.textContent = "✎";
-          editBtn.addEventListener("click", (e) => {
+        const tabBtn = document.createElement('button');
+        tabBtn.type = 'button';
+        tabBtn.className = 'px-3 py-1.5';
+        tabBtn.textContent = p.tabName || `商品 ${idx + 1}`;
+        tabBtn.addEventListener('click', () => {
+          state.activeIndex = idx;
+          renderAll();
+        });
+        wrap.appendChild(tabBtn);
+
+        if (state.pages.length > 1) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'pr-2.5 pl-0.5 py-1.5 opacity-70 hover:opacity-100';
+          delBtn.textContent = '×';
+          delBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            tabNameInput.focus();
-            tabNameInput.select();
+            const removed = state.pages.splice(idx, 1)[0];
+            state.gridSelectedIds = state.gridSelectedIds.filter(id => id !== removed.id);
+            if (state.activeIndex >= state.pages.length) state.activeIndex = state.pages.length - 1;
+            renderAll();
           });
-          pill.appendChild(editBtn);
+          wrap.appendChild(delBtn);
         }
 
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.title = "このタブを削除";
-        delBtn.setAttribute("aria-label", `${numText} のタブを削除`);
-        delBtn.className = isActive
-          ? "w-5 h-5 rounded-full bg-white/15 hover:bg-rose-500 text-white text-[11px] font-extrabold flex items-center justify-center"
-          : "w-5 h-5 rounded-full hover:bg-rose-100 text-zinc-400 hover:text-rose-600 text-[11px] font-extrabold flex items-center justify-center";
-        delBtn.textContent = "×";
-        delBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          deletePageAt(idx);
+        el.pageTabBar.appendChild(wrap);
+      });
+
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'px-3 py-1.5 rounded-full border border-dashed border-zinc-400 text-zinc-600 text-[11px] font-bold shrink-0';
+      addBtn.textContent = '+ 追加';
+      addBtn.addEventListener('click', () => {
+        const cur = getActivePage();
+        const np = createEmptyPage(`商品 ${state.pages.length + 1}`);
+        np.year = cur.year;
+        np.bgColor = cur.bgColor;
+        np.textColor = cur.textColor;
+        np.fontSize = cur.fontSize;
+        state.pages.push(np);
+        if (state.gridSelectedIds.length < 9) state.gridSelectedIds.push(np.id);
+        state.activeIndex = state.pages.length - 1;
+        renderAll();
+      });
+      el.pageTabBar.appendChild(addBtn);
+    }
+
+    function renderGridChecklist() {
+      el.gridItemChecklist.innerHTML = '';
+      el.gridSelectedCount.textContent = `${state.gridSelectedIds.length} / 9`;
+      state.pages.forEach((p, idx) => {
+        const selected = state.gridSelectedIds.includes(p.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold border transition ' +
+          (selected ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-zinc-50 text-zinc-600 border-zinc-200');
+        btn.textContent = p.title || p.tabName || `商品 ${idx + 1}`;
+        btn.addEventListener('click', () => {
+          if (selected) {
+            state.gridSelectedIds = state.gridSelectedIds.filter(id => id !== p.id);
+          } else {
+            if (state.gridSelectedIds.length >= 9) {
+              alert('一覧モードに入れられるのは最大9個までです。');
+              return;
+            }
+            state.gridSelectedIds.push(p.id);
+          }
+          renderAll();
         });
-        pill.appendChild(delBtn);
-
-        pageTabBar.appendChild(pill);
+        el.gridItemChecklist.appendChild(btn);
       });
-
-      const addTabBtn = document.createElement("button");
-      addTabBtn.type = "button";
-      addTabBtn.className = "shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border border-dashed border-zinc-400 text-zinc-700 bg-white hover:bg-zinc-50 transition";
-      addTabBtn.textContent = `+ 新規ページ (${formatPageNumber(pages.length)})`;
-      addTabBtn.addEventListener("click", () => {
-        syncDomToPage();
-        pages.push(createNewPage(pages.length));
-        loadPage(pages.length - 1);
-      });
-      pageTabBar.appendChild(addTabBtn);
     }
 
-    tabNameInput.addEventListener("input", (e) => {
-      const page = pages[activePageIndex];
-      if (!page) return;
-      page.tabName = e.target.value;
-      page.customTabName = true;
-      renderPageTabs();
-    });
+    function renderAll() {
+      const page = getActivePage();
+      const eff = getEffectiveAspect(page);
+      const isGrid = state.viewMode === 'grid';
 
-    function initColorSwatches() {
-      colorSwatches.innerHTML = "";
-      PRESET_COLORS.forEach((hex) => {
-        const swatch = document.createElement("button");
-        swatch.type = "button";
-        swatch.dataset.hex = hex.toUpperCase();
-        swatch.className = "color-swatch w-7 h-7 rounded-full border border-black/15 transition transform active:scale-90 shrink-0";
-        swatch.style.backgroundColor = hex;
-        swatch.addEventListener("click", () => applyBgColor(hex));
-        colorSwatches.appendChild(swatch);
-      });
+      el.viewModeSingleBtn.className = 'py-1.5 rounded-lg text-[11px] font-bold transition ' + (!isGrid ? 'bg-zinc-900 text-white shadow-sm' : 'text-zinc-600');
+      el.viewModeGridBtn.className = 'py-1.5 rounded-lg text-[11px] font-bold transition ' + (isGrid ? 'bg-zinc-900 text-white shadow-sm' : 'text-zinc-600');
 
-      const pickerLabel = document.createElement("label");
-      pickerLabel.title = "自由な色を選択";
-      pickerLabel.className = "w-7 h-7 rounded-full border border-dashed border-zinc-400 shrink-0 cursor-pointer relative overflow-hidden";
-      pickerLabel.style.background = "conic-gradient(#f472b6, #facc15, #4ade80, #38bdf8, #a78bfa, #f472b6)";
+      el.singleControlsSection.classList.toggle('hidden', isGrid);
+      el.gridControlsSection.classList.toggle('hidden', !isGrid);
+      el.singlePreviewInner.classList.toggle('hidden', isGrid);
+      el.gridPreviewInner.classList.toggle('hidden', !isGrid);
+      el.fontSizeControlWrap.classList.toggle('hidden', isGrid);
 
-      const pickerInput = document.createElement("input");
-      pickerInput.type = "color";
-      pickerInput.id = "customColorPicker";
-      pickerInput.className = "opacity-0 absolute inset-0 w-full h-full cursor-pointer";
-      pickerInput.addEventListener("input", (e) => applyBgColor(e.target.value));
-      pickerLabel.appendChild(pickerInput);
-      colorSwatches.appendChild(pickerLabel);
-    }
+      el.headerBrandBadge.textContent = `${page.year || '2026'} BEST BUY`;
+      el.tabNameInput.value = page.tabName;
+      el.yearInput.value = page.year;
+      el.colorHexLabel.textContent = page.bgColor;
+      el.textColorHexLabel.textContent = page.textColor;
+      el.fontSizeSlider.value = page.fontSize;
+      el.fontSizeValue.textContent = `${page.fontSize}px`;
+      el.customRatioW.value = page.customW;
+      el.customRatioH.value = page.customH;
 
-    function initTextColorSwatches() {
-      textColorSwatches.innerHTML = "";
-      TEXT_PRESET_COLORS.forEach((hex) => {
-        const swatch = document.createElement("button");
-        swatch.type = "button";
-        swatch.dataset.hex = hex.toUpperCase();
-        swatch.className = "text-color-swatch w-7 h-7 rounded-full border border-black/15 transition transform active:scale-90 shrink-0";
-        swatch.style.backgroundColor = hex;
-        swatch.addEventListener("click", () => applyTextColor(hex));
-        textColorSwatches.appendChild(swatch);
-      });
+      el.openCropBtn.disabled = !page.imageDataUrl;
+      el.clearImageBtn.disabled = !page.imageDataUrl;
 
-      const pickerLabel = document.createElement("label");
-      pickerLabel.title = "自由な文字色を選択";
-      pickerLabel.className = "w-7 h-7 rounded-full border border-dashed border-zinc-400 shrink-0 cursor-pointer relative overflow-hidden";
-      pickerLabel.style.background = "conic-gradient(#f472b6, #facc15, #4ade80, #38bdf8, #a78bfa, #f472b6)";
-
-      const pickerInput = document.createElement("input");
-      pickerInput.type = "color";
-      pickerInput.id = "customTextColorPicker";
-      pickerInput.className = "opacity-0 absolute inset-0 w-full h-full cursor-pointer";
-      pickerInput.addEventListener("input", (e) => applyTextColor(e.target.value));
-      pickerLabel.appendChild(pickerInput);
-      textColorSwatches.appendChild(pickerLabel);
-    }
-
-    function syncCardTextStyles(page) {
-      const { strongHex, lightHex } = buildColorPair(page.textColor, page.bgColor);
-      liveCard.style.backgroundColor = page.bgColor || "#E0F2FE";
-      liveCard.style.color = strongHex;
-      cardBrand.style.color = lightHex;
-      cardSubtitle.style.color = lightHex;
-      cardReview.style.color = strongHex;
-      cardReview.style.fontSize = `${parseFloat(page.fontSize) || 14.5}px`;
-      liveCard.querySelector("footer").style.color = lightHex;
-    }
-
-    function syncDomToPage() {
-      const page = pages[activePageIndex];
-      if (!page) return;
-      const defaultTag = formatPageNumber(activePageIndex);
-      const rawTag = cardNumberTag.innerText.trim();
-      page.tag = rawTag || defaultTag;
-      page.customTag = Boolean(rawTag && rawTag !== defaultTag);
-
-      page.brand = cardBrand.innerText.trim();
-      page.title = cardTitle.innerText.trim();
-      page.subtitle = cardSubtitle.innerText.trim();
-      sanitizeReviewElement(page);
-      page.review = cardReview.innerText;
-      page.footerRight = cardFooterRight.innerText.trim();
-
-      if (!page.customTabName) {
-        if (page.title) {
-          page.tabName = page.title.split("\n")[0].slice(0, 12);
-        } else if (page.brand) {
-          page.tabName = page.brand.slice(0, 12);
-        } else {
-          page.tabName = "新規ページ";
-        }
-      }
-    }
-
-    // ==========================================
-    // Aspect Ratio & Layout Mode Management
-    // ==========================================
-    function formatRatioText(w, h) {
-      const cleanW = Number.isInteger(w) ? String(w) : Number(w.toFixed(2)).toString();
-      const cleanH = Number.isInteger(h) ? String(h) : Number(h.toFixed(2)).toString();
-      return `${cleanW}:${cleanH}`;
-    }
-
-    function computeExportHeight(page) {
-      if (page.mode === "9:16") {
-        return 1920;
-      }
-      if (page.mode === "custom") {
-        const rw = Math.max(0.1, parseFloat(page.ratioW) || 1);
-        const rh = Math.max(0.1, parseFloat(page.ratioH) || 1);
-        return Math.max(320, Math.min(3600, Math.round(1080 * (rh / rw))));
-      }
-      return null; // auto
-    }
-
-    function updateLiveCardAspect(page) {
-      const previewW = Math.max(260, liveCard.clientWidth || 390);
-      if (page.mode === "auto") {
-        liveCard.classList.remove("mode-fixed");
-        liveCard.classList.add("mode-auto");
-        liveCard.style.minHeight = "";
+      el.aspectLockStatus.textContent = eff.locked ? `全タブ固定 (${eff.w}:${eff.h})` : 'タブ個別設定';
+      if (eff.mode === 'auto') {
+        el.modeBadge.textContent = '中身に自動フィット';
+        el.liveCard.classList.remove('mode-fixed');
+        el.liveCard.classList.add('mode-auto');
+        el.liveCard.style.aspectRatio = 'auto';
       } else {
-        liveCard.classList.remove("mode-auto");
-        liveCard.classList.add("mode-fixed");
-        const exportH = computeExportHeight(page) || 1920;
-        const scaledMinH = Math.round(previewW * (exportH / 1080));
-        liveCard.style.minHeight = `${scaledMinH}px`;
-      }
-    }
-
-    function refreshAspectControls(page) {
-      if (page.mode === "custom") {
-        customRatioWInput.value = String(page.ratioW || 1);
-        customRatioHInput.value = String(page.ratioH || 1);
+        el.modeBadge.textContent = `${eff.w}:${eff.h}`;
+        el.liveCard.classList.remove('mode-auto');
+        el.liveCard.classList.add('mode-fixed');
+        el.liveCard.style.aspectRatio = `${eff.w} / ${eff.h}`;
       }
 
-      const isLocked916 = globalAspectLock && globalAspectLock.kind === "9:16";
-      const isLockedCustom = globalAspectLock && globalAspectLock.kind === "custom";
-
-      if (isLocked916) {
-        aspectLockStatus.textContent = "全タブ 9:16 固定中";
-        aspectLockStatus.className = "text-[10px] font-bold text-emerald-700";
-      } else if (isLockedCustom) {
-        aspectLockStatus.textContent = `全タブ ${formatRatioText(globalAspectLock.ratioW, globalAspectLock.ratioH)} 固定中`;
-        aspectLockStatus.className = "text-[10px] font-bold text-emerald-700";
-      } else {
-        aspectLockStatus.textContent = "タブ個別設定";
-        aspectLockStatus.className = "text-[10px] font-bold text-zinc-500";
-      }
-
-      if (page.mode === "auto") {
-        modeBadge.textContent = "中身に自動フィット";
-      } else if (page.mode === "9:16") {
-        const h = computeExportHeight(page);
-        modeBadge.textContent = isLocked916
-          ? `9:16 固定 (1080×${h})`
-          : `通常 9:16 (1080×${h})`;
-      } else {
-        const h = computeExportHeight(page);
-        const rStr = formatRatioText(page.ratioW, page.ratioH);
-        modeBadge.textContent = isLockedCustom
-          ? `${rStr} 固定 (1080×${h})`
-          : `自由比率 ${rStr} (1080×${h})`;
-      }
-
-      modeBtns.forEach((btn) => {
+      document.querySelectorAll('.mode-btn').forEach(btn => {
         const preset = btn.dataset.preset;
-        let active = false;
-        if (preset === "auto") active = !globalAspectLock && page.mode === "auto";
-        if (preset === "9:16") active = !globalAspectLock && page.mode === "9:16";
-        if (preset === "9:16-lock") active = isLocked916;
-
-        btn.className = `mode-btn py-2 px-1.5 rounded-xl border text-[11px] font-bold text-center leading-tight transition ${
-          active
-            ? "bg-zinc-900 text-white border-zinc-900"
-            : "bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-50"
-        }`;
+        const active =
+          (preset === 'auto' && eff.mode === 'auto') ||
+          (preset === '9:16' && eff.mode === '9:16' && !eff.locked) ||
+          (preset === '9:16-lock' && eff.mode === '9:16' && eff.locked);
+        btn.className = 'mode-btn py-2 px-1.5 rounded-xl border text-[11px] font-bold text-center leading-tight transition ' +
+          (active ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-zinc-50 text-zinc-700 border-zinc-200');
       });
 
-      const isSingleCustomActive = !globalAspectLock && page.mode === "custom";
-      applyCustomSingleBtn.className = `flex-1 py-1.5 px-2 rounded-lg border text-[11px] font-bold transition ${
-        isSingleCustomActive
-          ? "bg-zinc-900 text-white border-zinc-900"
-          : "bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100"
-      }`;
+      document.querySelectorAll('.grid-col-btn').forEach(btn => {
+        const active = Number(btn.dataset.cols) === state.gridCols;
+        btn.className = 'grid-col-btn py-1.5 rounded-lg border text-xs font-bold ' +
+          (active ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-zinc-50 text-zinc-700 border-zinc-200');
+      });
 
-      applyCustomLockBtn.className = `flex-1 py-1.5 px-2 rounded-lg border text-[11px] font-bold transition ${
-        isLockedCustom
-          ? "bg-zinc-900 text-white border-zinc-900"
-          : "bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100"
-      }`;
-    }
+      el.liveCard.style.backgroundColor = page.bgColor;
+      el.liveCard.style.color = page.textColor;
 
-    function applyAspectSetting({ kind, ratioW = 9, ratioH = 16, lockAll = false }, skipRender = false) {
-      if (lockAll) {
-        globalAspectLock = { kind, ratioW, ratioH };
-        pages.forEach((p) => {
-          p.mode = kind;
-          p.ratioW = ratioW;
-          p.ratioH = ratioH;
+      // Single Preview
+      el.previewYearBadge.textContent = `${page.year || '2026'} BEST BUY`;
+      el.previewYearBadge.style.color = page.textColor;
+      if (document.activeElement !== el.previewBrandBadge) el.previewBrandBadge.textContent = page.brand;
+      el.previewBrandBadge.style.color = hexToRgba(page.textColor, 0.30);
+
+      if (page.imageDataUrl) {
+        el.liveImage.src = page.imageDataUrl;
+        el.liveImage.classList.remove('hidden');
+        el.liveImagePlaceholder.classList.add('hidden');
+      } else {
+        el.liveImage.classList.add('hidden');
+        el.liveImagePlaceholder.classList.remove('hidden');
+      }
+
+      if (document.activeElement !== el.previewTitle) el.previewTitle.textContent = page.title;
+      if (document.activeElement !== el.previewSubtitle) el.previewSubtitle.textContent = page.subtitle;
+      if (document.activeElement !== el.previewReview) el.previewReview.textContent = page.review;
+      el.previewSubtitle.style.color = hexToRgba(page.textColor, 0.30);
+      el.previewReview.style.fontSize = `${page.fontSize}px`;
+
+      // Grid Preview
+      el.gridTitleInput.value = state.gridTitle;
+      el.gridSubtitleInput.value = state.gridSubtitle;
+      el.gridShowTextCheckbox.checked = state.gridShowText;
+      el.gridPreviewTitle.textContent = state.gridTitle;
+      el.gridPreviewSubtitle.textContent = state.gridSubtitle;
+      el.gridPreviewSubtitle.style.color = hexToRgba(page.textColor, 0.30);
+      el.gridPreviewContainer.style.gridTemplateColumns = `repeat(${state.gridCols}, minmax(0, 1fr))`;
+      el.gridPreviewContainer.innerHTML = '';
+
+      const selectedPages = state.pages.filter(p => state.gridSelectedIds.includes(p.id)).slice(0, 9);
+      selectedPages.forEach((p, idx) => {
+        const tile = document.createElement('div');
+        tile.className = 'summary-tile';
+        const imgWrap = document.createElement('div');
+        imgWrap.className = 'summary-tile-img-wrap';
+        if (p.imageDataUrl) {
+          const im = document.createElement('img');
+          im.src = p.imageDataUrl;
+          imgWrap.appendChild(im);
+        } else {
+          imgWrap.innerHTML = '<span class="text-[9px] font-bold text-zinc-400">NO IMAGE</span>';
+        }
+        tile.appendChild(imgWrap);
+
+        if (state.gridShowText) {
+          const t = document.createElement('div');
+          t.className = 'text-[10px] font-extrabold text-zinc-900 leading-tight line-clamp-2';
+          t.textContent = p.title || p.tabName || `商品 ${idx + 1}`;
+          tile.appendChild(t);
+        }
+
+        tile.addEventListener('click', () => {
+          const targetIdx = state.pages.findIndex(x => x.id === p.id);
+          if (targetIdx >= 0) {
+            state.activeIndex = targetIdx;
+            state.viewMode = 'single';
+            renderAll();
+          }
         });
-      } else {
-        globalAspectLock = null;
-        const page = pages[activePageIndex];
-        page.mode = kind;
-        page.ratioW = ratioW;
-        page.ratioH = ratioH;
-      }
+        el.gridPreviewContainer.appendChild(tile);
+      });
 
-      const currentPage = pages[activePageIndex];
-      updateLiveCardAspect(currentPage);
-      refreshAspectControls(currentPage);
-      if (!skipRender) scheduleRender();
+      renderSwatches();
+      renderTabs();
+      renderGridChecklist();
     }
 
-    function readCustomRatioInputs() {
-      const rw = parseFloat(customRatioWInput.value);
-      const rh = parseFloat(customRatioHInput.value);
-      if (!Number.isFinite(rw) || rw <= 0 || !Number.isFinite(rh) || rh <= 0) {
-        showToast("縦横比には1以上の数値を入力してください");
-        return null;
-      }
-      return { ratioW: rw, ratioH: rh };
-    }
+    // Event Bindings
+    el.viewModeSingleBtn.addEventListener('click', () => { state.viewMode = 'single'; renderAll(); });
+    el.viewModeGridBtn.addEventListener('click', () => { state.viewMode = 'grid'; renderAll(); });
 
-    modeBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
+    el.tabNameInput.addEventListener('input', (e) => {
+      getActivePage().tabName = e.target.value;
+      renderTabs();
+      renderGridChecklist();
+    });
+    el.yearInput.addEventListener('input', (e) => {
+      getActivePage().year = e.target.value;
+      el.headerBrandBadge.textContent = `${e.target.value || '2026'} BEST BUY`;
+      el.previewYearBadge.textContent = `${e.target.value || '2026'} BEST BUY`;
+    });
+
+    el.previewBrandBadge.addEventListener('input', (e) => { getActivePage().brand = e.target.innerText; });
+    el.previewTitle.addEventListener('input', (e) => { getActivePage().title = e.target.innerText; });
+    el.previewSubtitle.addEventListener('input', (e) => { getActivePage().subtitle = e.target.innerText; });
+    el.previewReview.addEventListener('input', (e) => { getActivePage().review = e.target.innerText; });
+
+    el.gridTitleInput.addEventListener('input', (e) => { state.gridTitle = e.target.value; el.gridPreviewTitle.textContent = e.target.value; });
+    el.gridSubtitleInput.addEventListener('input', (e) => { state.gridSubtitle = e.target.value; el.gridPreviewSubtitle.textContent = e.target.value; });
+    el.gridShowTextCheckbox.addEventListener('change', (e) => { state.gridShowText = e.target.checked; renderAll(); });
+    document.querySelectorAll('.grid-col-btn').forEach(btn => {
+      btn.addEventListener('click', () => { state.gridCols = Number(btn.dataset.cols); renderAll(); });
+    });
+
+    el.fontSizeSlider.addEventListener('input', (e) => {
+      getActivePage().fontSize = Number(e.target.value);
+      el.fontSizeValue.textContent = `${e.target.value}px`;
+      el.previewReview.style.fontSize = `${e.target.value}px`;
+    });
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
         const preset = btn.dataset.preset;
-        if (preset === "auto") {
-          applyAspectSetting({ kind: "auto", lockAll: false });
-        } else if (preset === "9:16") {
-          applyAspectSetting({ kind: "9:16", ratioW: 9, ratioH: 16, lockAll: false });
-        } else if (preset === "9:16-lock") {
-          applyAspectSetting({ kind: "9:16", ratioW: 9, ratioH: 16, lockAll: true });
-          showToast("全タブを 9:16 で固定しました");
-        }
+        const page = getActivePage();
+        if (preset === 'auto') { state.aspectLock = null; page.aspectMode = 'auto'; }
+        if (preset === '9:16') { state.aspectLock = null; page.aspectMode = '9:16'; }
+        if (preset === '9:16-lock') { state.aspectLock = { mode: '9:16', w: 9, h: 16 }; page.aspectMode = '9:16'; }
+        renderAll();
       });
     });
 
-    quickRatioBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const parts = (btn.dataset.quickRatio || "1:1").split(":");
-        customRatioWInput.value = parts[0] || "1";
-        customRatioHInput.value = parts[1] || "1";
+    document.querySelectorAll('.quick-ratio-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [w, h] = btn.dataset.quickRatio.split(':').map(Number);
+        el.customRatioW.value = w;
+        el.customRatioH.value = h;
       });
     });
 
-    applyCustomSingleBtn.addEventListener("click", () => {
-      const parsed = readCustomRatioInputs();
-      if (!parsed) return;
-      applyAspectSetting({
-        kind: "custom",
-        ratioW: parsed.ratioW,
-        ratioH: parsed.ratioH,
-        lockAll: false
-      });
-      showToast(`このタブを ${formatRatioText(parsed.ratioW, parsed.ratioH)} に設定しました`);
+    el.applyCustomSingleBtn.addEventListener('click', () => {
+      const w = Math.max(1, Number(el.customRatioW.value) || 1);
+      const h = Math.max(1, Number(el.customRatioH.value) || 1);
+      state.aspectLock = null;
+      const page = getActivePage();
+      page.aspectMode = 'custom'; page.customW = w; page.customH = h;
+      renderAll();
     });
 
-    applyCustomLockBtn.addEventListener("click", () => {
-      const parsed = readCustomRatioInputs();
-      if (!parsed) return;
-      applyAspectSetting({
-        kind: "custom",
-        ratioW: parsed.ratioW,
-        ratioH: parsed.ratioH,
-        lockAll: true
-      });
-      showToast(`全タブを ${formatRatioText(parsed.ratioW, parsed.ratioH)} で固定しました`);
+    el.applyCustomLockBtn.addEventListener('click', () => {
+      const w = Math.max(1, Number(el.customRatioW.value) || 1);
+      const h = Math.max(1, Number(el.customRatioH.value) || 1);
+      state.aspectLock = { mode: 'custom', w, h };
+      const page = getActivePage();
+      page.aspectMode = 'custom'; page.customW = w; page.customH = h;
+      renderAll();
     });
 
-    function loadPage(idx) {
-      activePageIndex = Math.max(0, Math.min(pages.length - 1, idx));
-      syncPageNumbers();
-      const page = pages[activePageIndex];
-
-      if (globalAspectLock) {
-        page.mode = globalAspectLock.kind;
-        page.ratioW = globalAspectLock.ratioW;
-        page.ratioH = globalAspectLock.ratioH;
+    // AI JSON Import
+    el.copyPromptBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(AI_PROMPT_TEXT);
+        alert('プロンプトをコピーしました！');
+      } catch {
+        alert('コピーに失敗しました。');
       }
-
-      tabNameInput.value = page.tabName || "新規ページ";
-      cardNumberTag.innerText = page.tag || formatPageNumber(activePageIndex);
-      cardBrand.innerText = page.brand || "";
-      cardTitle.innerText = page.title || "";
-      cardSubtitle.innerText = page.subtitle || "";
-      cardReview.textContent = page.review || "";
-      cardFooterRight.innerText = page.footerRight || "";
-
-      cardYearKicker.innerText = currentYear;
-      cardYearFooter.innerText = currentYear;
-
-      applyBgColor(page.bgColor, true);
-      applyTextColor(page.textColor, true);
-      updateLiveCardAspect(page);
-      refreshAspectControls(page);
-      applyFontSize(page.fontSize, true);
-      sanitizeReviewElement(page);
-      updateImagePreview();
-      renderPageTabs();
-      scheduleRender();
-    }
-
-    function applyBgColor(hex, skipRender = false) {
-      const page = pages[activePageIndex];
-      const upper = (hex || "#E0F2FE").toUpperCase();
-      page.bgColor = upper;
-      colorHexLabel.textContent = upper;
-
-      const picker = document.getElementById("customColorPicker");
-      if (picker && /^#[0-9A-F]{6}$/.test(upper)) {
-        picker.value = upper;
-      }
-
-      syncCardTextStyles(page);
-
-      document.querySelectorAll(".color-swatch").forEach((el) => {
-        if (el.dataset.hex === upper) {
-          el.classList.add("ring-2", "ring-offset-2", "ring-zinc-900", "scale-110");
-        } else {
-          el.classList.remove("ring-2", "ring-offset-2", "ring-zinc-900", "scale-110");
+    });
+    el.clearAiJsonBtn.addEventListener('click', () => { el.aiJsonInput.value = ''; });
+    el.applyAiJsonBtn.addEventListener('click', () => {
+      const raw = el.aiJsonInput.value.trim();
+      if (!raw) return;
+      try {
+        const match = raw.match(/\[[\s\S]*\]/);
+        const list = JSON.parse(match ? match[0] : raw);
+        if (!Array.isArray(list) || !list.length) throw new Error();
+        const cur = getActivePage();
+        const isFirstBlank = state.pages.length === 1 && !cur.brand && !cur.title && !cur.subtitle && !cur.review && !cur.imageDataUrl;
+        if (isFirstBlank) {
+          state.pages = [];
+          state.gridSelectedIds = [];
         }
-      });
-
-      renderPageTabs();
-      if (!skipRender) scheduleRender();
-    }
-
-    function applyTextColor(hex, skipRender = false) {
-      const page = pages[activePageIndex];
-      const upper = (hex || "#18181B").toUpperCase();
-      page.textColor = upper;
-      textColorHexLabel.textContent = upper;
-
-      const picker = document.getElementById("customTextColorPicker");
-      if (picker && /^#[0-9A-F]{6}$/.test(upper)) {
-        picker.value = upper;
+        list.forEach((item, i) => {
+          const np = createEmptyPage(item.title || `商品 ${state.pages.length + 1}`);
+          np.year = cur.year;
+          np.bgColor = cur.bgColor;
+          np.textColor = cur.textColor;
+          np.fontSize = cur.fontSize;
+          np.brand = item.brand || '';
+          np.title = item.title || '';
+          np.subtitle = item.subtitle || '';
+          state.pages.push(np);
+          if (state.gridSelectedIds.length < 9) state.gridSelectedIds.push(np.id);
+        });
+        state.activeIndex = isFirstBlank ? 0 : state.pages.length - list.length;
+        el.aiJsonInput.value = '';
+        renderAll();
+      } catch {
+        alert('JSONの形式が正しくありません。');
       }
-
-      syncCardTextStyles(page);
-
-      document.querySelectorAll(".text-color-swatch").forEach((el) => {
-        if (el.dataset.hex === upper) {
-          el.classList.add("ring-2", "ring-offset-2", "ring-zinc-900", "scale-110");
-        } else {
-          el.classList.remove("ring-2", "ring-offset-2", "ring-zinc-900", "scale-110");
-        }
-      });
-
-      if (!skipRender) scheduleRender();
-    }
-
-    function applyFontSize(sizePx, skipRender = false) {
-      const page = pages[activePageIndex];
-      const parsed = parseFloat(sizePx) || 14.5;
-      page.fontSize = parsed;
-      fontSizeSlider.value = String(parsed);
-      fontSizeLabel.textContent = `${parsed.toFixed(1)}px`;
-      syncCardTextStyles(page);
-      if (!skipRender) scheduleRender();
-    }
-
-    fontSizeSlider.addEventListener("input", (e) => {
-      applyFontSize(e.target.value);
     });
 
-    resetCurrentPageBtn.addEventListener("click", () => {
-      const blank = createNewPage(activePageIndex);
-      blank.bgColor = pages[activePageIndex].bgColor;
-      blank.textColor = pages[activePageIndex].textColor;
-      blank.mode = pages[activePageIndex].mode;
-      blank.ratioW = pages[activePageIndex].ratioW;
-      blank.ratioH = pages[activePageIndex].ratioH;
-      blank.fontSize = pages[activePageIndex].fontSize;
-      pages[activePageIndex] = blank;
-      loadPage(activePageIndex);
-      showToast("現在のページを空にしました");
-    });
-
-    [cardNumberTag, cardBrand, cardTitle, cardSubtitle, cardReview, cardFooterRight].forEach((el) => {
-      el.addEventListener("input", () => {
-        const page = pages[activePageIndex];
-        if (el === cardReview && page) {
-          sanitizeReviewElement(page);
-        }
-        syncDomToPage();
-        if (!pages[activePageIndex].customTabName) {
-          tabNameInput.value = pages[activePageIndex].tabName;
-        }
-        renderPageTabs();
-        scheduleRender();
-      });
-    });
-
-    // ==========================================
-    // Image Upload & Clear
-    // ==========================================
-    function updateImagePreview() {
-      const page = pages[activePageIndex];
-      const hasImg = Boolean(page && page.img && page.img.width > 0 && page.imgUrl);
-      uploadImageBtn.textContent = hasImg ? "画像を変更" : "画像を貼る";
-      openCropBtn.disabled = !hasImg;
-      clearImageBtn.disabled = !hasImg;
-
-      if (!hasImg) {
-        liveImagePlaceholder.classList.remove("hidden");
-        liveImageWrapper.classList.add("hidden");
-        livePreviewImg.removeAttribute("src");
-        return;
-      }
-
-      liveImagePlaceholder.classList.add("hidden");
-      liveImageWrapper.classList.remove("hidden");
-      livePreviewImg.src = page.imgUrl;
-    }
-
-    function applyLoadedImageDataUrl(dataUrl) {
-      const img = new Image();
-      img.onload = () => {
-        const page = pages[activePageIndex];
-        page.origImg = img;
-        page.img = img;
-        page.imgUrl = dataUrl;
-        updateImagePreview();
-        scheduleRender();
-        showToast("画像を反映しました");
-      };
-      img.onerror = () => {
-        showToast("画像を読み込めませんでした。別の画像をお試しください");
-      };
-      img.src = dataUrl;
-    }
-
-    function loadImageFile(file) {
+    // Image Upload & Crop
+    el.uploadImageBtn.addEventListener('click', () => el.imageFileInput.click());
+    el.liveImageCard.addEventListener('click', () => el.imageFileInput.click());
+    el.imageFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
       if (!file) return;
-      if (file.type && !file.type.startsWith("image/")) {
-        showToast("画像ファイルを選択してください");
-        return;
-      }
       const reader = new FileReader();
-      reader.onload = (e) => {
-        const dataUrl = e.target && e.target.result;
-        if (typeof dataUrl === "string" && dataUrl.length > 0) {
-          applyLoadedImageDataUrl(dataUrl);
-        } else {
-          showToast("画像の読み込みに失敗しました");
-        }
-      };
-      reader.onerror = () => {
-        showToast("ファイルの読み込みに失敗しました");
+      reader.onload = () => {
+        getActivePage().imageDataUrl = reader.result;
+        el.imageFileInput.value = '';
+        renderAll();
       };
       reader.readAsDataURL(file);
-    }
-
-    uploadImageBtn.addEventListener("click", () => imageFileInput.click());
-    liveImageCard.addEventListener("click", () => {
-      if (!pages[activePageIndex].img) imageFileInput.click();
+    });
+    el.clearImageBtn.addEventListener('click', () => {
+      getActivePage().imageDataUrl = '';
+      renderAll();
     });
 
-    imageFileInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (file) {
-        loadImageFile(file);
-      }
-      e.target.value = "";
-    });
+    let cropImg = null;
+    let cropState = { zoom: 1, offX: 0, offY: 0, dragging: false, lastX: 0, lastY: 0 };
+    const cropCtx = el.cropCanvas.getContext('2d');
 
-    clearImageBtn.addEventListener("click", () => {
-      const page = pages[activePageIndex];
-      page.img = null;
-      page.origImg = null;
-      page.imgUrl = "";
-      updateImagePreview();
-      scheduleRender();
-      showToast("画像をクリアしました");
-    });
-
-    // ==========================================
-    // Interactive Crop / Pan / Zoom Modal
-    // ==========================================
-    const cropModal = document.getElementById("cropModal");
-    const cropCanvas = document.getElementById("cropCanvas");
-    const cropCtx = cropCanvas.getContext("2d");
-    const cropZoomSlider = document.getElementById("cropZoomSlider");
-    const cropZoomLabel = document.getElementById("cropZoomLabel");
-    const cropResetBtn = document.getElementById("cropResetBtn");
-    const cropCancelBtn = document.getElementById("cropCancelBtn");
-    const cropConfirmBtn = document.getElementById("cropConfirmBtn");
-    const aspectBtns = document.querySelectorAll(".aspect-btn");
-
-    let cropAspect = null;
-    let cropZoom = 1;
-    let cropBox = { x: 20, y: 20, w: 180, h: 180 };
-    let cropDragMode = null;
-    let cropDragStart = { x: 0, y: 0 };
-    let cropBoxStart = { x: 0, y: 0, w: 0, h: 0 };
-
-    function getCropSource() {
-      const page = pages[activePageIndex];
-      return page ? page.origImg : null;
-    }
-
-    function resetCropRegion() {
-      const cw = cropCanvas.width;
-      const ch = cropCanvas.height;
-      let w = cw * 0.85;
-      let h = ch * 0.85;
-      if (cropAspect) {
-        if (w / h > cropAspect) w = h * cropAspect;
-        else h = w / cropAspect;
-      }
-      cropBox = { x: (cw - w) / 2, y: (ch - h) / 2, w, h };
-    }
-
-    function drawZoomedImage(ctx, src, cw, ch, zoom) {
-      const sw = src.width / zoom;
-      const sh = src.height / zoom;
-      const sx = (src.width - sw) / 2;
-      const sy = (src.height - sh) / 2;
-      ctx.drawImage(src, sx, sy, sw, sh, 0, 0, cw, ch);
-    }
-
-    function drawCropScene() {
-      const src = getCropSource();
-      if (!src) return;
-      const cw = cropCanvas.width;
-      const ch = cropCanvas.height;
-
+    function drawCropCanvas() {
+      if (!cropImg) return;
+      const cw = el.cropCanvas.width;
+      const ch = el.cropCanvas.height;
       cropCtx.clearRect(0, 0, cw, ch);
-      drawZoomedImage(cropCtx, src, cw, ch, cropZoom);
-
-      cropCtx.fillStyle = "rgba(0, 0, 0, 0.58)";
+      cropCtx.fillStyle = '#111827';
       cropCtx.fillRect(0, 0, cw, ch);
-
-      cropCtx.save();
-      cropCtx.beginPath();
-      cropCtx.rect(cropBox.x, cropBox.y, cropBox.w, cropBox.h);
-      cropCtx.clip();
-      drawZoomedImage(cropCtx, src, cw, ch, cropZoom);
-      cropCtx.restore();
-
-      cropCtx.strokeStyle = "#FFFFFF";
-      cropCtx.lineWidth = 2;
-      cropCtx.strokeRect(cropBox.x, cropBox.y, cropBox.w, cropBox.h);
-
-      cropCtx.fillStyle = "#FFFFFF";
-      const handles = [
-        [cropBox.x, cropBox.y],
-        [cropBox.x + cropBox.w, cropBox.y],
-        [cropBox.x, cropBox.y + cropBox.h],
-        [cropBox.x + cropBox.w, cropBox.y + cropBox.h]
-      ];
-      handles.forEach(([hx, hy]) => {
-        cropCtx.beginPath();
-        cropCtx.arc(hx, hy, 7, 0, Math.PI * 2);
-        cropCtx.fill();
-      });
+      const scale = Math.max(cw / cropImg.width, ch / cropImg.height) * cropState.zoom;
+      const dw = cropImg.width * scale;
+      const dh = cropImg.height * scale;
+      const dx = (cw - dw) / 2 + cropState.offX;
+      const dy = (ch - dh) / 2 + cropState.offY;
+      cropCtx.drawImage(cropImg, dx, dy, dw, dh);
     }
 
-    function getCropPointer(e) {
-      const rect = cropCanvas.getBoundingClientRect();
-      const clientX = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
-      return {
-        x: (clientX - rect.left) * (cropCanvas.width / (rect.width || 1)),
-        y: (clientY - rect.top) * (cropCanvas.height / (rect.height || 1))
-      };
-    }
-
-    function detectCropHit(pt) {
-      const radius = 24;
-      const { x, y, w, h } = cropBox;
-      if (Math.hypot(pt.x - x, pt.y - y) <= radius) return "nw";
-      if (Math.hypot(pt.x - (x + w), pt.y - y) <= radius) return "ne";
-      if (Math.hypot(pt.x - x, pt.y - (y + h)) <= radius) return "sw";
-      if (Math.hypot(pt.x - (x + w), pt.y - (y + h)) <= radius) return "se";
-      if (pt.x >= x && pt.x <= x + w && pt.y >= y && pt.y <= y + h) return "move";
-      return null;
-    }
-
-    cropCanvas.addEventListener("mousedown", (e) => {
-      const pt = getCropPointer(e);
-      const hit = detectCropHit(pt);
-      if (!hit) return;
-      cropDragMode = hit;
-      cropDragStart = pt;
-      cropBoxStart = { ...cropBox };
-    });
-
-    cropCanvas.addEventListener("touchstart", (e) => {
-      const pt = getCropPointer(e);
-      const hit = detectCropHit(pt);
-      if (!hit) return;
-      e.preventDefault();
-      cropDragMode = hit;
-      cropDragStart = pt;
-      cropBoxStart = { ...cropBox };
-    }, { passive: false });
-
-    function handleCropPointerMove(e) {
-      if (!cropDragMode) return;
-      if (e.cancelable) e.preventDefault();
-      const pt = getCropPointer(e);
-      const dx = pt.x - cropDragStart.x;
-      const dy = pt.y - cropDragStart.y;
-      const cw = cropCanvas.width;
-      const ch = cropCanvas.height;
-      const minSize = 36;
-
-      if (cropDragMode === "move") {
-        cropBox.x = Math.max(0, Math.min(cw - cropBoxStart.w, cropBoxStart.x + dx));
-        cropBox.y = Math.max(0, Math.min(ch - cropBoxStart.h, cropBoxStart.y + dy));
-      } else {
-        let nx = cropBoxStart.x;
-        let ny = cropBoxStart.y;
-        let nw = cropBoxStart.w;
-        let nh = cropBoxStart.h;
-
-        if (cropDragMode.includes("e")) nw = Math.max(minSize, Math.min(cw - cropBoxStart.x, cropBoxStart.w + dx));
-        if (cropDragMode.includes("s")) nh = Math.max(minSize, Math.min(ch - cropBoxStart.y, cropBoxStart.h + dy));
-        if (cropDragMode.includes("w")) {
-          nx = Math.max(0, Math.min(cropBoxStart.x + cropBoxStart.w - minSize, cropBoxStart.x + dx));
-          nw = cropBoxStart.x + cropBoxStart.w - nx;
-        }
-        if (cropDragMode.includes("n")) {
-          ny = Math.max(0, Math.min(cropBoxStart.y + cropBoxStart.h - minSize, cropBoxStart.y + dy));
-          nh = cropBoxStart.y + cropBoxStart.h - ny;
-        }
-
-        if (cropAspect) {
-          nh = nw / cropAspect;
-          if (ny + nh > ch) {
-            nh = ch - ny;
-            nw = nh * cropAspect;
-          }
-          if (nx + nw > cw) {
-            nw = cw - nx;
-            nh = nw / cropAspect;
-          }
-        }
-        cropBox = { x: nx, y: ny, w: nw, h: nh };
-      }
-      drawCropScene();
-    }
-
-    window.addEventListener("mousemove", handleCropPointerMove);
-    window.addEventListener("touchmove", handleCropPointerMove, { passive: false });
-    window.addEventListener("mouseup", () => { cropDragMode = null; });
-    window.addEventListener("touchend", () => { cropDragMode = null; });
-
-    openCropBtn.addEventListener("click", () => {
-      const src = getCropSource();
+    el.openCropBtn.addEventListener('click', () => {
+      const src = getActivePage().imageDataUrl;
       if (!src) return;
-      cropZoom = 1;
-      cropZoomSlider.value = "1";
-      cropZoomLabel.textContent = "1.0x";
-      cropAspect = null;
-      aspectBtns.forEach((b) => {
-        const isFree = b.dataset.aspect === "free";
-        b.className = `aspect-btn px-3 py-1.5 rounded-lg text-xs font-bold ${isFree ? "bg-white text-zinc-900" : "bg-white/15 text-white"}`;
-      });
-      cropModal.classList.remove("hidden");
-      cropModal.classList.add("flex");
-
-      requestAnimationFrame(() => {
-        const maxW = Math.min(window.innerWidth - 32, 420);
-        const maxH = Math.round(window.innerHeight * 0.5);
-        const ratio = Math.min(maxW / src.width, maxH / src.height);
-        cropCanvas.width = Math.max(80, Math.round(src.width * ratio));
-        cropCanvas.height = Math.max(80, Math.round(src.height * ratio));
-        resetCropRegion();
-        drawCropScene();
-      });
-    });
-
-    cropZoomSlider.addEventListener("input", (e) => {
-      cropZoom = parseFloat(e.target.value) || 1;
-      cropZoomLabel.textContent = `${cropZoom.toFixed(1)}x`;
-      drawCropScene();
-    });
-
-    aspectBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        aspectBtns.forEach((b) => {
-          b.className = "aspect-btn px-3 py-1.5 rounded-lg bg-white/15 text-white text-xs font-bold";
-        });
-        btn.className = "aspect-btn px-3 py-1.5 rounded-lg bg-white text-zinc-900 text-xs font-bold";
-        const val = btn.dataset.aspect;
-        cropAspect = val === "free" ? null : parseFloat(val);
-        resetCropRegion();
-        drawCropScene();
-      });
-    });
-
-    cropResetBtn.addEventListener("click", () => {
-      cropZoom = 1;
-      cropZoomSlider.value = "1";
-      cropZoomLabel.textContent = "1.0x";
-      resetCropRegion();
-      drawCropScene();
-    });
-
-    cropCancelBtn.addEventListener("click", () => {
-      cropModal.classList.add("hidden");
-      cropModal.classList.remove("flex");
-    });
-
-    cropConfirmBtn.addEventListener("click", () => {
-      const src = getCropSource();
-      if (!src) return;
-
-      const zw = src.width / cropZoom;
-      const zh = src.height / cropZoom;
-      const ox = (src.width - zw) / 2;
-      const oy = (src.height - zh) / 2;
-
-      const scaleX = zw / cropCanvas.width;
-      const scaleY = zh / cropCanvas.height;
-
-      const sx = Math.max(0, Math.round(ox + cropBox.x * scaleX));
-      const sy = Math.max(0, Math.round(oy + cropBox.y * scaleY));
-      const sw = Math.max(1, Math.min(src.width - sx, Math.round(cropBox.w * scaleX)));
-      const sh = Math.max(1, Math.min(src.height - sy, Math.round(cropBox.h * scaleY)));
-
-      const out = document.createElement("canvas");
-      out.width = sw;
-      out.height = sh;
-      out.getContext("2d").drawImage(src, sx, sy, sw, sh, 0, 0, sw, sh);
-
-      const croppedUrl = out.toDataURL("image/png");
-      const croppedImg = new Image();
-      croppedImg.onload = () => {
-        pages[activePageIndex].img = croppedImg;
-        pages[activePageIndex].imgUrl = croppedUrl;
-        cropModal.classList.add("hidden");
-        cropModal.classList.remove("flex");
-        updateImagePreview();
-        scheduleRender();
-        showToast("切り取りを反映しました");
+      cropImg = new Image();
+      cropImg.onload = () => {
+        cropState = { zoom: 1, offX: 0, offY: 0, dragging: false, lastX: 0, lastY: 0 };
+        el.cropZoomSlider.value = 1;
+        el.cropModal.classList.remove('hidden');
+        drawCropCanvas();
       };
-      croppedImg.src = croppedUrl;
+      cropImg.src = src;
+    });
+    el.closeCropBtn.addEventListener('click', () => el.cropModal.classList.add('hidden'));
+    el.cropZoomSlider.addEventListener('input', (e) => { cropState.zoom = Number(e.target.value); drawCropCanvas(); });
+    el.resetCropBtn.addEventListener('click', () => { cropState.zoom = 1; cropState.offX = 0; cropState.offY = 0; el.cropZoomSlider.value = 1; drawCropCanvas(); });
+    el.cropCanvas.addEventListener('pointerdown', (e) => { cropState.dragging = true; cropState.lastX = e.clientX; cropState.lastY = e.clientY; });
+    window.addEventListener('pointermove', (e) => {
+      if (!cropState.dragging) return;
+      cropState.offX += e.clientX - cropState.lastX;
+      cropState.offY += e.clientY - cropState.lastY;
+      cropState.lastX = e.clientX;
+      cropState.lastY = e.clientY;
+      drawCropCanvas();
+    });
+    window.addEventListener('pointerup', () => { cropState.dragging = false; });
+    el.applyCropBtn.addEventListener('click', () => {
+      getActivePage().imageDataUrl = el.cropCanvas.toDataURL('image/jpeg', 0.92);
+      el.cropModal.classList.add('hidden');
+      renderAll();
     });
 
-    // ==========================================
-    // 1080px High-Resolution JPEG Exporter
-    // ==========================================
-    function drawRoundedRect(ctx, x, y, w, h, r) {
+    // Save JPEG via Canvas
+    function loadImage(src) {
+      return new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = () => resolve(null);
+        im.src = src;
+      });
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
       ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -1882,344 +1055,138 @@
       ctx.closePath();
     }
 
-    function wrapJapaneseLines(ctx, text, maxWidth) {
-      const paragraphs = (text || "").split("\n");
-      const lines = [];
-      const noStartChars = new Set(["。", "、", "）", ")", "」", "』", "！", "？", "・", "ー", "っ", "ゃ", "ゅ", "ょ"]);
-
-      for (const para of paragraphs) {
-        if (para === "") {
-          lines.push("");
-          continue;
-        }
-        let line = "";
-        for (let i = 0; i < para.length; i++) {
-          const ch = para[i];
-          const candidate = line + ch;
-          if (ctx.measureText(candidate).width > maxWidth && line.length > 0) {
-            if (noStartChars.has(ch) && line.length > 1) {
-              lines.push(line + ch);
-              line = "";
-            } else {
-              lines.push(line);
-              line = ch;
-            }
+    function wrapText(ctx, text, x, y, maxW, lineH) {
+      const paras = (text || '').split('\n');
+      let cy = y;
+      paras.forEach(para => {
+        let line = '';
+        for (const ch of para) {
+          if (ctx.measureText(line + ch).width > maxW && line) {
+            ctx.fillText(line, x, cy);
+            line = ch;
+            cy += lineH;
           } else {
-            line = candidate;
+            line += ch;
           }
         }
-        if (line !== "") lines.push(line);
-      }
-      return lines;
+        ctx.fillText(line, x, cy);
+        cy += lineH;
+      });
+      return cy;
     }
 
-    function scheduleRender() {
-      clearTimeout(renderTimer);
-      renderTimer = setTimeout(renderHighResJpeg, 70);
-    }
-
-    function renderHighResJpeg() {
-      const page = pages[activePageIndex];
-      if (!page) return;
-
+    el.saveJpegBtn.addEventListener('click', async () => {
+      const page = getActivePage();
+      const eff = getEffectiveAspect(page);
       const W = 1080;
-      const previewW = Math.max(260, liveCard.clientWidth || 390);
-      const scale = W / previewW;
-      const s = (px) => Math.round(px * scale);
-
-      const isFixedAspect = page.mode !== "auto";
-      const cardStyle = getComputedStyle(liveCard);
-      const padX = Math.round(parseFloat(cardStyle.paddingLeft || "20") * scale);
-      const contentW = W - padX * 2;
-      const fontStack = "'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif";
-      const yearText = (currentYear || "2026").trim();
-
-      const mCanvas = document.createElement("canvas");
-      const mctx = mCanvas.getContext("2d");
-
-      const topPad = isFixedAspect ? s(36) : Math.round(parseFloat(cardStyle.paddingTop || "24") * scale);
-      const bottomPad = isFixedAspect ? s(32) : Math.round(parseFloat(cardStyle.paddingBottom || "24") * scale);
-      const gap = Math.round(parseFloat(cardStyle.gap || "12") * scale);
-
-      const kickerFontPx = s(11.5);
-      const tagFontPx = s(11);
-      const brandFontPx = s(12);
-      const titleFontPx = s(18);
-      const subFontPx = s(11);
-      const footerFontPx = s(11);
-      const bodyFontPx = s(parseFloat(page.fontSize) || 14.5);
-
-      const kickerH = s(26);
-      const hasBrand = Boolean(page.brand && page.brand.trim());
-      const brandH = hasBrand ? s(22) : 0;
-
-      const hasTitle = Boolean(page.title && page.title.trim());
-      mctx.font = `800 ${titleFontPx}px ${fontStack}`;
-      const titleLines = hasTitle ? wrapJapaneseLines(mctx, page.title.trim(), contentW) : [];
-      const titleLH = Math.round(titleFontPx * 1.375);
-      const titleBlockH = titleLines.length * titleLH;
-
-      const hasSub = Boolean(page.subtitle && page.subtitle.trim());
-      mctx.font = `500 ${subFontPx}px ${fontStack}`;
-      const subLines = hasSub ? wrapJapaneseLines(mctx, page.subtitle.trim(), contentW) : [];
-      const subLH = Math.round(subFontPx * 1.45);
-      const subBlockH = subLines.length * subLH + (hasSub ? s(4) : 0);
-
-      const headerBottomPad = s(10);
-      const headerH = kickerH + brandH + titleBlockH + subBlockH + headerBottomPad + s(6);
-
-      const bodyLH = Math.round(bodyFontPx * 1.7);
-      const textPadX = s(18);
-      const textPadY = s(16);
-      mctx.font = `500 ${bodyFontPx}px ${fontStack}`;
-      const bodyLines = (page.review || "").trim()
-        ? wrapJapaneseLines(mctx, page.review, contentW - textPadX * 2)
-        : [""];
-      const textBoxH = Math.max(s(96), textPadY * 2 + Math.max(1, bodyLines.length) * bodyLH);
-
-      const footerH = s(22);
-
-      const hasImg = Boolean(page.img && page.img.width > 0);
-      const imgCardPad = s(12);
-      const maxImgDisplayH = s(300);
-      let imgBoxH = s(132);
-      if (hasImg) {
-        const innerW = contentW - imgCardPad * 2;
-        const naturalRatio = page.img.height / page.img.width;
-        const displayImgH = Math.min(maxImgDisplayH, innerW * naturalRatio);
-        imgBoxH = Math.round(displayImgH + imgCardPad * 2);
-      }
-
-      const fixedTargetH = computeExportHeight(page);
-      const autoComputedH = Math.max(
-        s(420),
-        topPad + headerH + gap + imgBoxH + gap + textBoxH + gap + footerH + bottomPad
-      );
-      const H = isFixedAspect ? fixedTargetH : autoComputedH;
-
-      if (isFixedAspect) {
-        const availableBetween = H - topPad - headerH - bottomPad - footerH - gap * 2;
-        if (availableBetween > 0 && imgBoxH + textBoxH > availableBetween) {
-          imgBoxH = Math.max(s(96), availableBetween - textBoxH);
-        }
-      }
-
-      exportSizeBadge.textContent = `${W} × ${H} px`;
-
-      const canvas = document.createElement("canvas");
+      const H = eff.mode === 'auto' ? 1350 : Math.round(W * (eff.h / eff.w));
+      const canvas = document.createElement('canvas');
       canvas.width = W;
       canvas.height = H;
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext('2d');
 
-      const { strongHex, lightHex } = buildColorPair(page.textColor, page.bgColor);
-
-      ctx.fillStyle = page.bgColor || "#E0F2FE";
+      ctx.fillStyle = page.bgColor;
       ctx.fillRect(0, 0, W, H);
 
-      let y = topPad;
-      ctx.font = `800 ${kickerFontPx}px 'Inter', ${fontStack}`;
-      ctx.fillStyle = strongHex;
-      ctx.textBaseline = "middle";
-      ctx.fillText(`${yearText} BEST BUY`, padX, y + kickerH / 2);
+      if (state.viewMode === 'single') {
+        const pad = 64;
+        ctx.fillStyle = page.textColor;
+        ctx.font = '800 32px "Noto Sans JP", sans-serif';
+        ctx.fillText(`${page.year || '2026'} BEST BUY`, pad, pad + 36);
+        ctx.fillStyle = hexToRgba(page.textColor, 0.30);
+        ctx.textAlign = 'right';
+        ctx.fillText(page.brand || '', W - pad, pad + 36);
+        ctx.textAlign = 'left';
 
-      const tagStr = (page.tag || formatPageNumber(activePageIndex)).trim();
-      if (tagStr) {
-        ctx.font = `800 ${tagFontPx}px 'Inter', ${fontStack}`;
-        const tagPadH = s(10);
-        const tagW = ctx.measureText(tagStr).width + tagPadH * 2;
-        const tagH = s(22);
-        const tagX = W - padX - tagW;
-        const tagY = y + (kickerH - tagH) / 2;
-        ctx.strokeStyle = strongHex;
-        ctx.lineWidth = Math.max(1.5, s(1.5));
-        drawRoundedRect(ctx, tagX, tagY, tagW, tagH, tagH / 2);
-        ctx.stroke();
-        ctx.fillStyle = strongHex;
-        ctx.fillText(tagStr, tagX + tagPadH, tagY + tagH / 2);
-      }
-      y += kickerH + s(4);
+        const imgBoxY = pad + 64;
+        const imgBoxH = Math.min(620, Math.round(H * 0.45));
+        roundRect(ctx, pad, imgBoxY, W - pad * 2, imgBoxH, 36);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
 
-      if (hasBrand) {
-        ctx.font = `700 ${brandFontPx}px ${fontStack}`;
-        ctx.fillStyle = lightHex;
-        ctx.textBaseline = "top";
-        ctx.fillText(page.brand.trim(), padX, y);
-        y += brandH;
-      }
-
-      if (hasTitle) {
-        ctx.font = `800 ${titleFontPx}px ${fontStack}`;
-        ctx.fillStyle = strongHex;
-        ctx.textBaseline = "top";
-        titleLines.forEach((line, idx) => {
-          ctx.fillText(line, padX, y + idx * titleLH);
-        });
-        y += titleBlockH + s(4);
-      }
-
-      if (hasSub) {
-        ctx.font = `500 ${subFontPx}px ${fontStack}`;
-        ctx.fillStyle = lightHex;
-        ctx.textBaseline = "top";
-        subLines.forEach((line, idx) => {
-          ctx.fillText(line, padX, y + idx * subLH);
-        });
-        y += subBlockH;
-      }
-
-      const dividerY = y + s(4);
-      ctx.strokeStyle = strongHex;
-      ctx.lineWidth = Math.max(1.5, s(1.5));
-      ctx.beginPath();
-      ctx.moveTo(padX, dividerY);
-      ctx.lineTo(W - padX, dividerY);
-      ctx.stroke();
-      y = dividerY + headerBottomPad;
-
-      const cardsTotalH = imgBoxH + gap + textBoxH;
-      let cardsStartY = y;
-      if (isFixedAspect) {
-        const footerTop = H - bottomPad - footerH;
-        const available = footerTop - y;
-        if (available > cardsTotalH) {
-          cardsStartY = y + Math.round((available - cardsTotalH) / 2);
+        const im = await loadImage(page.imageDataUrl);
+        if (im) {
+          const s = Math.min((W - pad * 2 - 48) / im.width, (imgBoxH - 48) / im.height);
+          const dw = im.width * s;
+          const dh = im.height * s;
+          ctx.drawImage(im, (W - dw) / 2, imgBoxY + (imgBoxH - dh) / 2, dw, dh);
         }
-      }
 
-      const radius = s(16);
-      ctx.save();
-      ctx.shadowColor = "rgba(0, 0, 0, 0.06)";
-      ctx.shadowBlur = s(14);
-      ctx.shadowOffsetY = s(4);
-      ctx.fillStyle = "#FFFFFF";
-      drawRoundedRect(ctx, padX, cardsStartY, contentW, imgBoxH, radius);
-      ctx.fill();
-      ctx.restore();
+        const txtBoxY = imgBoxY + imgBoxH + 36;
+        const txtBoxH = H - txtBoxY - pad;
+        roundRect(ctx, pad, txtBoxY, W - pad * 2, Math.max(260, txtBoxH), 36);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
 
-      if (hasImg) {
-        const maxW = contentW - imgCardPad * 2;
-        const maxH = imgBoxH - imgCardPad * 2;
-        const ratio = Math.min(maxW / page.img.width, maxH / page.img.height);
-        const drawW = page.img.width * ratio;
-        const drawH = page.img.height * ratio;
-        ctx.drawImage(
-          page.img,
-          padX + (contentW - drawW) / 2,
-          cardsStartY + (imgBoxH - drawH) / 2,
-          drawW,
-          drawH
-        );
+        ctx.fillStyle = '#18181b';
+        ctx.font = '800 48px "Noto Sans JP", sans-serif';
+        let cy = wrapText(ctx, page.title, pad + 44, txtBoxY + 76, W - pad * 2 - 88, 62);
+        ctx.fillStyle = hexToRgba(page.textColor, 0.30);
+        ctx.font = '700 30px "Noto Sans JP", sans-serif';
+        cy = wrapText(ctx, page.subtitle, pad + 44, cy + 8, W - pad * 2 - 88, 42);
+        ctx.fillStyle = '#18181b';
+        ctx.font = `500 ${Math.round(page.fontSize * 2.3)}px "Noto Sans JP", sans-serif`;
+        wrapText(ctx, page.review, pad + 44, cy + 28, W - pad * 2 - 88, Math.round(page.fontSize * 3.8));
       } else {
-        ctx.save();
-        ctx.strokeStyle = "#D4D4D8";
-        ctx.lineWidth = Math.max(1.5, s(2));
-        ctx.setLineDash([s(6), s(5)]);
-        drawRoundedRect(ctx, padX + s(12), cardsStartY + s(12), contentW - s(24), imgBoxH - s(24), s(12));
-        ctx.stroke();
-        ctx.restore();
+        const pad = 56;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = page.textColor;
+        ctx.font = '800 54px "Noto Sans JP", sans-serif';
+        ctx.fillText(state.gridTitle || '2026 BEST BUY', W / 2, pad + 54);
+        ctx.fillStyle = hexToRgba(page.textColor, 0.30);
+        ctx.font = '700 30px "Noto Sans JP", sans-serif';
+        ctx.fillText(state.gridSubtitle || '', W / 2, pad + 102);
 
-        ctx.fillStyle = "#52525B";
-        ctx.font = `700 ${s(13)}px ${fontStack}`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("ここに画像を貼る", W / 2, cardsStartY + imgBoxH / 2);
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
-      }
+        const items = state.pages.filter(p => state.gridSelectedIds.includes(p.id)).slice(0, 9);
+        const cols = state.gridCols;
+        const rows = Math.max(1, Math.ceil(items.length / cols));
+        const gap = 24;
+        const gridY = pad + 140;
+        const availH = H - gridY - pad;
+        const cellW = (W - pad * 2 - gap * (cols - 1)) / cols;
+        const cellH = Math.min(cellW * (state.gridShowText ? 1.24 : 1.0), (availH - gap * (rows - 1)) / rows);
 
-      const reviewCardY = cardsStartY + imgBoxH + gap;
-      ctx.save();
-      ctx.shadowColor = "rgba(0, 0, 0, 0.06)";
-      ctx.shadowBlur = s(14);
-      ctx.shadowOffsetY = s(4);
-      ctx.fillStyle = "#FFFFFF";
-      drawRoundedRect(ctx, padX, reviewCardY, contentW, textBoxH, radius);
-      ctx.fill();
-      ctx.restore();
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          const c = i % cols;
+          const r = Math.floor(i / cols);
+          const x = pad + c * (cellW + gap);
+          const y = gridY + r * (cellH + gap);
 
-      ctx.font = `500 ${bodyFontPx}px ${fontStack}`;
-      ctx.fillStyle = strongHex;
-      ctx.textBaseline = "top";
-      bodyLines.forEach((line, idx) => {
-        ctx.fillText(line, padX + textPadX, reviewCardY + textPadY + idx * bodyLH);
-      });
+          roundRect(ctx, x, y, cellW, cellH, 28);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
 
-      const footerY = !isFixedAspect
-        ? reviewCardY + textBoxH + gap
-        : H - bottomPad - footerH;
-      ctx.font = `700 ${footerFontPx}px ${fontStack}`;
-      ctx.fillStyle = lightHex;
-      ctx.textBaseline = "top";
-      ctx.fillText(`${yearText}年買って良かったもの`, padX, footerY);
-
-      const rightStr = (page.footerRight || "").trim();
-      if (rightStr) {
-        const rightW = ctx.measureText(rightStr).width;
-        ctx.fillText(rightStr, W - padX - rightW, footerY);
-      }
-
-      latestJpegUrl = canvas.toDataURL("image/jpeg", 0.95);
-      finalJpegImg.src = latestJpegUrl;
-      canvas.toBlob((blob) => {
-        latestJpegBlob = blob;
-      }, "image/jpeg", 0.95);
-    }
-
-    exportJpegBtn.addEventListener("click", async () => {
-      syncDomToPage();
-      renderHighResJpeg();
-      const page = pages[activePageIndex];
-      const yearPart = (currentYear || "2026").replace(/[^a-zA-Z0-9_-]/g, "") || "2026";
-      const tabSlug = (page.tabName || `page_${activePageIndex + 1}`)
-        .replace(/[^a-zA-Z0-9_-]/g, "") || `page_${activePageIndex + 1}`;
-      const ratioSlug = page.mode === "auto"
-        ? "auto"
-        : `${page.ratioW}x${page.ratioH}`.replace(/[^a-zA-Z0-9._-]/g, "");
-      const filename = `best_buy_${yearPart}_${tabSlug}_${ratioSlug}.jpg`;
-
-      if (latestJpegBlob && navigator.canShare) {
-        try {
-          const file = new File([latestJpegBlob], filename, { type: "image/jpeg" });
-          if (navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: filename });
-            showToast("共有シートを開きました");
-            return;
+          const imgSize = state.gridShowText ? Math.min(cellW - 28, cellH - 86) : Math.min(cellW - 28, cellH - 28);
+          const ix = x + (cellW - imgSize) / 2;
+          const iy = y + 14;
+          const im = await loadImage(item.imageDataUrl);
+          if (im) {
+            const s = Math.max(imgSize / im.width, imgSize / im.height);
+            const dw = im.width * s;
+            const dh = im.height * s;
+            ctx.save();
+            roundRect(ctx, ix, iy, imgSize, imgSize, 18);
+            ctx.clip();
+            ctx.drawImage(im, ix + (imgSize - dw) / 2, iy + (imgSize - dh) / 2, dw, dh);
+            ctx.restore();
           }
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
+          if (state.gridShowText) {
+            ctx.fillStyle = '#18181b';
+            ctx.font = '800 22px "Noto Sans JP", sans-serif';
+            const label = (item.title || item.tabName || `商品 ${i + 1}`).slice(0, 14);
+            ctx.fillText(label, x + cellW / 2, iy + imgSize + 40);
+          }
         }
       }
 
-      try {
-        const link = document.createElement("a");
-        link.download = filename;
-        if (latestJpegBlob) {
-          const blobUrl = URL.createObjectURL(latestJpegBlob);
-          link.href = blobUrl;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-        } else if (latestJpegUrl) {
-          link.href = latestJpegUrl;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-        }
-        showToast("JPEGを保存しました（保存されない場合は下の画像を長押し保存）");
-      } catch (err) {
-        finalJpegImg.scrollIntoView({ behavior: "smooth" });
-        showToast("下の画像を長押しして「写真に保存」してください");
-      }
+      const link = document.createElement('a');
+      link.download = state.viewMode === 'single' ? `${page.tabName || 'bestbuy'}.jpg` : 'bestbuy_summary.jpg';
+      link.href = canvas.toDataURL('image/jpeg', 0.92);
+      link.click();
     });
 
-    initColorSwatches();
-    initTextColorSwatches();
-    setYearValue("2026", null);
-    loadPage(0);
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => scheduleRender());
-    }
+    renderAll();
   </script>
 </body>
 </html>
