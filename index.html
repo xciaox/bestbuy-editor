@@ -150,9 +150,8 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
       display: flex;
       flex-direction: column;
-      align-items: center;
-      text-align: center;
-      cursor: pointer;
+      align-items: stretch;
+      text-align: left;
     }
 
     .summary-tile-img-wrap {
@@ -165,6 +164,7 @@
       align-items: center;
       justify-content: center;
       margin-bottom: 6px;
+      cursor: pointer;
     }
 
     .summary-tile-img-wrap img {
@@ -172,6 +172,15 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    .grid-review-field {
+      min-height: 1.4em;
+      line-height: 1.35;
+      font-weight: 500;
+      white-space: pre-wrap;
+      color: #3f3f46;
+      margin-top: 2px;
     }
 
     #cropCanvas {
@@ -217,7 +226,7 @@
 
   <main class="w-full max-w-md mx-auto px-3 pt-3 space-y-3">
 
-     <!-- AI Batch Import Panel -->
+    <!-- AI Batch Import Panel -->
     <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-zinc-200 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <span class="text-xs font-extrabold text-zinc-800">AI一括リサーチ＆タブ追加</span>
@@ -352,11 +361,17 @@
           </div>
         </div>
         <div>
-          <span class="block text-[11px] font-bold text-zinc-500 mb-1">文字表示</span>
-          <label class="flex items-center gap-2 py-1.5 px-2.5 rounded-lg border border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-700 cursor-pointer">
-            <input type="checkbox" id="gridShowTextCheckbox" checked class="accent-zinc-900" />
-            商品名を表示
-          </label>
+          <span class="block text-[11px] font-bold text-zinc-500 mb-1">表示項目</span>
+          <div class="flex flex-col gap-1">
+            <label class="flex items-center gap-1.5 py-1 px-2 rounded-lg border border-zinc-200 bg-zinc-50 text-[11px] font-bold text-zinc-700 cursor-pointer">
+              <input type="checkbox" id="gridShowTextCheckbox" checked class="accent-zinc-900" />
+              商品名
+            </label>
+            <label class="flex items-center gap-1.5 py-1 px-2 rounded-lg border border-zinc-200 bg-zinc-50 text-[11px] font-bold text-zinc-700 cursor-pointer">
+              <input type="checkbox" id="gridShowReviewCheckbox" checked class="accent-zinc-900" />
+              ひとことレビュー
+            </label>
+          </div>
         </div>
       </div>
 
@@ -424,8 +439,9 @@
         <div id="textColorSwatches" class="flex items-center justify-between gap-1"></div>
       </div>
 
-      <div id="fontSizeControlWrap" class="flex items-center justify-between gap-2 pt-0.5">
-        <span class="text-[11px] font-bold text-zinc-500 shrink-0">本文サイズ</span>
+      <!-- Review Font Size (Both Single and Grid) -->
+      <div class="flex items-center justify-between gap-2 pt-0.5">
+        <span id="fontSizeLabel" class="text-[11px] font-bold text-zinc-500 shrink-0">本文サイズ</span>
         <input type="range" id="fontSizeSlider" min="12.5" max="18" step="0.5" value="14.5" class="flex-1 accent-zinc-900" />
         <span id="fontSizeValue" class="text-[11px] font-mono text-zinc-600 w-10 text-right">14.5px</span>
       </div>
@@ -544,6 +560,8 @@
       gridSubtitle: '今年買ってよかったもの',
       gridCols: 3,
       gridShowText: true,
+      gridShowReview: true,
+      gridReviewSize: 9.5,
       gridSelectedIds: [],
     };
     state.gridSelectedIds = [state.pages[0].id];
@@ -569,6 +587,7 @@
       gridTitleInput: document.getElementById('gridTitleInput'),
       gridSubtitleInput: document.getElementById('gridSubtitleInput'),
       gridShowTextCheckbox: document.getElementById('gridShowTextCheckbox'),
+      gridShowReviewCheckbox: document.getElementById('gridShowReviewCheckbox'),
       gridSelectedCount: document.getElementById('gridSelectedCount'),
       gridItemChecklist: document.getElementById('gridItemChecklist'),
       aspectLockStatus: document.getElementById('aspectLockStatus'),
@@ -580,7 +599,7 @@
       colorSwatches: document.getElementById('colorSwatches'),
       textColorHexLabel: document.getElementById('textColorHexLabel'),
       textColorSwatches: document.getElementById('textColorSwatches'),
-      fontSizeControlWrap: document.getElementById('fontSizeControlWrap'),
+      fontSizeLabel: document.getElementById('fontSizeLabel'),
       fontSizeSlider: document.getElementById('fontSizeSlider'),
       fontSizeValue: document.getElementById('fontSizeValue'),
       liveCard: document.getElementById('liveCard'),
@@ -750,18 +769,31 @@
       el.gridControlsSection.classList.toggle('hidden', !isGrid);
       el.singlePreviewInner.classList.toggle('hidden', isGrid);
       el.gridPreviewInner.classList.toggle('hidden', !isGrid);
-      el.fontSizeControlWrap.classList.toggle('hidden', isGrid);
 
       el.headerBrandBadge.textContent = `${page.year || '2026'} BEST BUY`;
       el.tabNameInput.value = page.tabName;
       el.yearInput.value = page.year;
       el.colorHexLabel.textContent = page.bgColor;
       el.textColorHexLabel.textContent = page.textColor;
-      el.fontSizeSlider.value = page.fontSize;
-      el.fontSizeValue.textContent = `${page.fontSize}px`;
+
+      if (isGrid) {
+        el.fontSizeLabel.textContent = 'レビュー文字';
+        el.fontSizeSlider.min = '7.5';
+        el.fontSizeSlider.max = '13';
+        el.fontSizeSlider.step = '0.5';
+        el.fontSizeSlider.value = state.gridReviewSize;
+        el.fontSizeValue.textContent = `${state.gridReviewSize}px`;
+      } else {
+        el.fontSizeLabel.textContent = '本文サイズ';
+        el.fontSizeSlider.min = '12.5';
+        el.fontSizeSlider.max = '18';
+        el.fontSizeSlider.step = '0.5';
+        el.fontSizeSlider.value = page.fontSize;
+        el.fontSizeValue.textContent = `${page.fontSize}px`;
+      }
+
       el.customRatioW.value = page.customW;
       el.customRatioH.value = page.customH;
-
       el.openCropBtn.disabled = !page.imageDataUrl;
       el.clearImageBtn.disabled = !page.imageDataUrl;
 
@@ -822,6 +854,7 @@
       el.gridTitleInput.value = state.gridTitle;
       el.gridSubtitleInput.value = state.gridSubtitle;
       el.gridShowTextCheckbox.checked = state.gridShowText;
+      el.gridShowReviewCheckbox.checked = state.gridShowReview;
       el.gridPreviewTitle.textContent = state.gridTitle;
       el.gridPreviewSubtitle.textContent = state.gridSubtitle;
       el.gridPreviewSubtitle.style.color = hexToRgba(page.textColor, 0.30);
@@ -832,6 +865,7 @@
       selectedPages.forEach((p, idx) => {
         const tile = document.createElement('div');
         tile.className = 'summary-tile';
+
         const imgWrap = document.createElement('div');
         imgWrap.className = 'summary-tile-img-wrap';
         if (p.imageDataUrl) {
@@ -841,16 +875,7 @@
         } else {
           imgWrap.innerHTML = '<span class="text-[9px] font-bold text-zinc-400">NO IMAGE</span>';
         }
-        tile.appendChild(imgWrap);
-
-        if (state.gridShowText) {
-          const t = document.createElement('div');
-          t.className = 'text-[10px] font-extrabold text-zinc-900 leading-tight line-clamp-2';
-          t.textContent = p.title || p.tabName || `商品 ${idx + 1}`;
-          tile.appendChild(t);
-        }
-
-        tile.addEventListener('click', () => {
+        imgWrap.addEventListener('click', () => {
           const targetIdx = state.pages.findIndex(x => x.id === p.id);
           if (targetIdx >= 0) {
             state.activeIndex = targetIdx;
@@ -858,6 +883,28 @@
             renderAll();
           }
         });
+        tile.appendChild(imgWrap);
+
+        if (state.gridShowText) {
+          const t = document.createElement('div');
+          t.className = 'text-[10px] font-extrabold text-zinc-900 leading-tight mb-0.5';
+          t.textContent = p.title || p.tabName || `商品 ${idx + 1}`;
+          tile.appendChild(t);
+        }
+
+        if (state.gridShowReview) {
+          const r = document.createElement('div');
+          r.className = 'grid-review-field editable-field';
+          r.contentEditable = 'true';
+          r.dataset.placeholder = 'ひとことレビュー...';
+          r.style.fontSize = `${state.gridReviewSize}px`;
+          r.textContent = p.review || '';
+          r.addEventListener('input', (e) => {
+            p.review = e.target.innerText;
+          });
+          tile.appendChild(r);
+        }
+
         el.gridPreviewContainer.appendChild(tile);
       });
 
@@ -889,14 +936,23 @@
     el.gridTitleInput.addEventListener('input', (e) => { state.gridTitle = e.target.value; el.gridPreviewTitle.textContent = e.target.value; });
     el.gridSubtitleInput.addEventListener('input', (e) => { state.gridSubtitle = e.target.value; el.gridPreviewSubtitle.textContent = e.target.value; });
     el.gridShowTextCheckbox.addEventListener('change', (e) => { state.gridShowText = e.target.checked; renderAll(); });
+    el.gridShowReviewCheckbox.addEventListener('change', (e) => { state.gridShowReview = e.target.checked; renderAll(); });
     document.querySelectorAll('.grid-col-btn').forEach(btn => {
       btn.addEventListener('click', () => { state.gridCols = Number(btn.dataset.cols); renderAll(); });
     });
 
     el.fontSizeSlider.addEventListener('input', (e) => {
-      getActivePage().fontSize = Number(e.target.value);
-      el.fontSizeValue.textContent = `${e.target.value}px`;
-      el.previewReview.style.fontSize = `${e.target.value}px`;
+      const val = Number(e.target.value);
+      el.fontSizeValue.textContent = `${val}px`;
+      if (state.viewMode === 'grid') {
+        state.gridReviewSize = val;
+        document.querySelectorAll('.grid-review-field').forEach(node => {
+          node.style.fontSize = `${val}px`;
+        });
+      } else {
+        getActivePage().fontSize = val;
+        el.previewReview.style.fontSize = `${val}px`;
+      }
     });
 
     document.querySelectorAll('.mode-btn').forEach(btn => {
@@ -959,7 +1015,7 @@
           state.pages = [];
           state.gridSelectedIds = [];
         }
-        list.forEach((item, i) => {
+        list.forEach((item) => {
           const np = createEmptyPage(item.title || `商品 ${state.pages.length + 1}`);
           np.year = cur.year;
           np.bgColor = cur.bgColor;
@@ -1069,13 +1125,19 @@
       ctx.closePath();
     }
 
-    function wrapText(ctx, text, x, y, maxW, lineH) {
+    function wrapText(ctx, text, x, y, maxW, lineH, maxLines = 0) {
       const paras = (text || '').split('\n');
       let cy = y;
-      paras.forEach(para => {
+      let lines = 0;
+      for (const para of paras) {
         let line = '';
         for (const ch of para) {
           if (ctx.measureText(line + ch).width > maxW && line) {
+            lines++;
+            if (maxLines && lines >= maxLines) {
+              ctx.fillText(line.slice(0, -1) + '…', x, cy);
+              return cy + lineH;
+            }
             ctx.fillText(line, x, cy);
             line = ch;
             cy += lineH;
@@ -1083,9 +1145,11 @@
             line += ch;
           }
         }
+        lines++;
+        if (maxLines && lines > maxLines) return cy;
         ctx.fillText(line, x, cy);
         cy += lineH;
-      });
+      }
       return cy;
     }
 
@@ -1142,24 +1206,25 @@
         ctx.font = `500 ${Math.round(page.fontSize * 2.3)}px "Noto Sans JP", sans-serif`;
         wrapText(ctx, page.review, pad + 44, cy + 28, W - pad * 2 - 88, Math.round(page.fontSize * 3.8));
       } else {
-        const pad = 56;
+        const pad = 52;
         ctx.textAlign = 'center';
         ctx.fillStyle = page.textColor;
-        ctx.font = '800 54px "Noto Sans JP", sans-serif';
-        ctx.fillText(state.gridTitle || '2026 BEST BUY', W / 2, pad + 54);
+        ctx.font = '800 52px "Noto Sans JP", sans-serif';
+        ctx.fillText(state.gridTitle || '2026 BEST BUY', W / 2, pad + 52);
         ctx.fillStyle = hexToRgba(page.textColor, 0.30);
-        ctx.font = '700 30px "Noto Sans JP", sans-serif';
-        ctx.fillText(state.gridSubtitle || '', W / 2, pad + 102);
+        ctx.font = '700 28px "Noto Sans JP", sans-serif';
+        ctx.fillText(state.gridSubtitle || '', W / 2, pad + 96);
 
         const items = state.pages.filter(p => state.gridSelectedIds.includes(p.id)).slice(0, 9);
         const cols = state.gridCols;
         const rows = Math.max(1, Math.ceil(items.length / cols));
-        const gap = 24;
-        const gridY = pad + 140;
+        const gap = 22;
+        const gridY = pad + 132;
         const availH = H - gridY - pad;
         const cellW = (W - pad * 2 - gap * (cols - 1)) / cols;
-        const cellH = Math.min(cellW * (state.gridShowText ? 1.24 : 1.0), (availH - gap * (rows - 1)) / rows);
+        const cellH = (availH - gap * (rows - 1)) / rows;
 
+        ctx.textAlign = 'left';
         for (let i = 0; i < items.length; i++) {
           const item = items[i];
           const c = i % cols;
@@ -1167,29 +1232,44 @@
           const x = pad + c * (cellW + gap);
           const y = gridY + r * (cellH + gap);
 
-          roundRect(ctx, x, y, cellW, cellH, 28);
+          roundRect(ctx, x, y, cellW, cellH, 24);
           ctx.fillStyle = '#ffffff';
           ctx.fill();
 
-          const imgSize = state.gridShowText ? Math.min(cellW - 28, cellH - 86) : Math.min(cellW - 28, cellH - 28);
-          const ix = x + (cellW - imgSize) / 2;
-          const iy = y + 14;
+          const innerPad = 14;
+          const textAreaH = (state.gridShowText ? 34 : 0) + (state.gridShowReview ? Math.max(66, state.gridReviewSize * 7.5) : 0);
+          const maxImgSize = Math.max(80, Math.min(cellW - innerPad * 2, cellH - innerPad * 2 - textAreaH));
+          const ix = x + (cellW - maxImgSize) / 2;
+          const iy = y + innerPad;
+
           const im = await loadImage(item.imageDataUrl);
           if (im) {
-            const s = Math.max(imgSize / im.width, imgSize / im.height);
+            const s = Math.max(maxImgSize / im.width, maxImgSize / im.height);
             const dw = im.width * s;
             const dh = im.height * s;
             ctx.save();
-            roundRect(ctx, ix, iy, imgSize, imgSize, 18);
+            roundRect(ctx, ix, iy, maxImgSize, maxImgSize, 16);
             ctx.clip();
-            ctx.drawImage(im, ix + (imgSize - dw) / 2, iy + (imgSize - dh) / 2, dw, dh);
+            ctx.drawImage(im, ix + (maxImgSize - dw) / 2, iy + (maxImgSize - dh) / 2, dw, dh);
             ctx.restore();
           }
+
+          let ty = iy + maxImgSize + 28;
           if (state.gridShowText) {
             ctx.fillStyle = '#18181b';
             ctx.font = '800 22px "Noto Sans JP", sans-serif';
-            const label = (item.title || item.tabName || `商品 ${i + 1}`).slice(0, 14);
-            ctx.fillText(label, x + cellW / 2, iy + imgSize + 40);
+            const label = (item.title || item.tabName || `商品 ${i + 1}`).slice(0, 15);
+            ctx.fillText(label, x + innerPad, ty);
+            ty += 28;
+          }
+
+          if (state.gridShowReview && item.review) {
+            const revFontPx = Math.round(state.gridReviewSize * 2.1);
+            ctx.fillStyle = '#3f3f46';
+            ctx.font = `500 ${revFontPx}px "Noto Sans JP", sans-serif`;
+            const lineH = Math.round(revFontPx * 1.35);
+            const maxLines = Math.max(1, Math.floor((y + cellH - innerPad - ty) / lineH) + 1);
+            wrapText(ctx, item.review, x + innerPad, ty, cellW - innerPad * 2, lineH, maxLines);
           }
         }
       }
